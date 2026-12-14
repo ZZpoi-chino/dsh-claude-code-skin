@@ -47,7 +47,8 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "build:public": "node build.mjs --public"
+    "build:public": "node build.mjs --public",
+    "test": "node test/clawd-projection.test.mjs && node test/clawd-pixels.test.mjs && node test/greeting.test.mjs && node test/public-build.test.mjs"
   },
   "dependencies": {
     "zod": "4.4.3"

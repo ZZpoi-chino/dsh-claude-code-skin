@@ -11,6 +11,7 @@ A community, Windows-first Claude Code Desktop–style skin for DeepSeek Harness
 ![Windows-first](https://img.shields.io/badge/platform-Windows%20first-0078D4?style=flat-square)
 ![License](https://img.shields.io/github/license/ZZpoi-chino/dsh-claude-code-skin?style=flat-square)
 ![Release](https://img.shields.io/github/v/release/ZZpoi-chino/dsh-claude-code-skin?style=flat-square)
+![Tests](https://img.shields.io/github/actions/workflow/status/ZZpoi-chino/dsh-claude-code-skin/ci.yml?style=flat-square)
 
 > 独立社区项目，与 Anthropic 无关联。公开构建不包含 Anthropic 专有字体、官方 Clawd 动作帧或提取的官方 Spark 路径；详见 [Distribution](#distribution)。
 
@@ -136,6 +137,16 @@ npm run build:public
 That writes the fallback bundle to `lib/client.js` without embedding any font bytes; the programmatic 18×6 Clawd is included in both builds. The build also falls back automatically when `assets/private/fonts/` is absent. Use `node build.mjs --out <directory>` to write a bundle somewhere other than `lib/`.
 
 Pushing a `v*` tag runs the public release workflow: it installs dependencies, builds the public client, packs the tarball and creates a GitHub Release with the matching notes file under `docs/release-notes/<tag>.md` when present.
+
+### Tests
+
+After `npm install`, run:
+
+```bash
+npm test
+```
+
+The suite checks the Clawd `clawdActivity` projection fold, the 18×6 Clawd frame state machine, the greeting resolver and the public-build asset isolation (no private fonts, profile name or extracted Spark path). GitHub Actions runs the same tests on pushes and pull requests and before every tagged release.
 
 ### Developer diagnostics
 

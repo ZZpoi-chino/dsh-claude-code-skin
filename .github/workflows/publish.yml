@@ -28,6 +28,9 @@ jobs:
           node --check src/client.js
           node --check index.js
 
+      - name: Run tests
+        run: npm test
+
       - name: Build the public bundle
         run: npm run build:public
 
