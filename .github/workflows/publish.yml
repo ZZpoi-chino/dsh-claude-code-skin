@@ -1,0 +1,52 @@
+name: Publish public preview
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check source syntax
+        run: |
+          node --check src/client.js
+          node --check index.js
+
+      - name: Build the public bundle
+        run: npm run build:public
+
+      - name: Pack the distributable
+        run: npm pack
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="docs/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            gh release create "${GITHUB_REF_NAME}" \
+              ./dsh-claude-code-skin-*.tgz \
+              --title "风味 Claude ${GITHUB_REF_NAME}" \
+              --notes-file "$NOTES"
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              ./dsh-claude-code-skin-*.tgz \
+              --title "风味 Claude ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
