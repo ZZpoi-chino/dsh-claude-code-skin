@@ -983,6 +983,14 @@ body[data-dsh-claude-skin] [data-chat-running] > :last-child > :first-child {
   display: none !important;
 }
 
+/* The host paints this label with DeepSeek's blue "deep diving" accent.
+   Claude's thinking status is neutral, with the clay spinner carrying the
+   brand accent. Scope the remap to the running status only. */
+body[data-dsh-claude-skin] [data-chat-running] {
+  --dsw-alias-label-deep-diving: var(--dsw-alias-label-secondary);
+  --dsw-alias-label-deep-diving-shimmer: var(--dsw-alias-label-primary);
+}
+
 body[data-dsh-claude-skin] [data-chat-running] > :last-child::before {
   content: "";
   display: block;
