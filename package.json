@@ -33,6 +33,9 @@
     "build": "node build.mjs",
     "build:public": "node build.mjs --public"
   },
+  "dependencies": {
+    "zod": "4.4.3"
+  },
   "dsh": {
     "engines": {
       "dsh": ">=0.3.0-rc.2 <0.4.0-0"
@@ -43,7 +46,9 @@
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": []
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-session-status"
+      ]
     }
   },
   "license": "MIT"

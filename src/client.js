@@ -6,6 +6,8 @@ window.__ModuleLoader__.load({
     const CSS = __CSS__;
     const TOKEN_OVERRIDES = __TOKEN_OVERRIDES__;
     const DEV_DIAGNOSTICS = __DEV_DIAGNOSTICS__;
+    const CLAUDE_SPARK = __CLAUDE_SPARK__;
+    const PROFILE_NAME = __CLAUDE_PROFILE_NAME__;
     const SKIN_NS = 'claude-code-skin';
     const SKIN_LOCALE = {
       zh: {
@@ -25,6 +27,18 @@ window.__ModuleLoader__.load({
         'greeting.weekday.4': '周四快乐',
         'greeting.weekday.5': '周五快乐',
         'greeting.weekday.6': '周六快乐',
+        'greeting.night': '您好，夜猫子',
+        'greeting.afternoon': '下午好',
+        'greeting.evening': '晚上好',
+        'clawd.label': 'Clawd',
+        'clawd.action': '点击跳一下',
+        'clawd.state.idle': '空闲',
+        'clawd.state.thinking': '思考中',
+        'clawd.state.working': '工作中',
+        'clawd.state.waiting': '等待确认',
+        'clawd.state.asleep': '睡着了',
+        'clawd.state.error': '出错了',
+        'clawd.state.interact': '互动中',
         'placeholder.hero': '今天我能为您做些什么？',
         'search.title': '搜索',
         'search.placeholder': '搜索您的会话…',
@@ -70,6 +84,18 @@ window.__ModuleLoader__.load({
         'greeting.weekday.4': 'Happy Thursday',
         'greeting.weekday.5': 'Happy Friday',
         'greeting.weekday.6': 'Happy Saturday',
+        'greeting.night': 'Hello, night owl',
+        'greeting.afternoon': 'Good afternoon',
+        'greeting.evening': 'Good evening',
+        'clawd.label': 'Clawd',
+        'clawd.action': 'Click to jump',
+        'clawd.state.idle': 'Idle',
+        'clawd.state.thinking': 'Thinking',
+        'clawd.state.working': 'Working',
+        'clawd.state.waiting': 'Waiting',
+        'clawd.state.asleep': 'Sleeping',
+        'clawd.state.error': 'Error',
+        'clawd.state.interact': 'Jumping',
         'placeholder.hero': 'What can I help you with today?',
         'search.title': 'Search',
         'search.placeholder': 'Search your sessions…',
@@ -148,41 +174,676 @@ window.__ModuleLoader__.load({
     }
 
     function ClaudeSpark({ size = 30 }) {
-      const rays = [];
-      for (let index = 0; index < 12; index += 1) {
-        const angle = (Math.PI * 2 * index) / 12 - Math.PI / 2;
-        rays.push(h('line', {
-          key: index,
-          x1: 12 + Math.cos(angle) * 0.8,
-          y1: 12 + Math.sin(angle) * 0.8,
-          x2: 12 + Math.cos(angle) * 10.4,
-          y2: 12 + Math.sin(angle) * 10.4,
-          stroke: 'currentColor',
-          strokeWidth: 2.1,
-          strokeLinecap: 'round',
-        }));
-      }
       return h('svg', {
         className: 'claude-code-spark',
         width: size,
         height: size,
-        viewBox: '0 0 24 24',
-        fill: 'none',
+        viewBox: CLAUDE_SPARK.viewBox,
+        fill: 'currentColor',
         'aria-hidden': 'true',
         focusable: 'false',
-      }, rays);
+      }, h('path', { d: CLAUDE_SPARK.path }));
+    }
+
+    const GREETING_SLOTS = [
+      { until: 5, key: 'greeting.night', name: false },
+      { until: 12, weekday: true, name: true },
+      { until: 18, key: 'greeting.afternoon', name: true },
+      { until: 22, key: 'greeting.evening', name: true },
+      { until: 24, key: 'greeting.night', name: false },
+    ];
+
+    function resolveGreeting(t, scene, now) {
+      if (scene !== 'home') return '';
+      const slot = GREETING_SLOTS.find(entry => now.getHours() < entry.until) || GREETING_SLOTS[GREETING_SLOTS.length - 1];
+      const text = slot.weekday ? t(`greeting.weekday.${now.getDay()}`) : t(slot.key);
+      if (!slot.name || !PROFILE_NAME) return text;
+      const chinese = typeof document !== 'undefined'
+        && /^zh/i.test(document.documentElement.lang || '');
+      return `${text}${chinese ? '，' : ', '}${PROFILE_NAME}`;
     }
 
     function HeroBrandMark({ t }) {
-      const day = new Date().getDay();
-      return h('span', { className: 'claude-code-hero-headline' },
+      const [now, setNow] = React.useState(() => new Date());
+      React.useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 60000);
+        return () => clearInterval(timer);
+      }, []);
+      const greeting = resolveGreeting(t, 'home', now);
+      return h('span', {
+        className: 'claude-code-hero-headline',
+        'data-claude-greeting': '',
+        'data-claude-greeting-scene': 'home',
+      },
         h(ClaudeSpark, { size: 30 }),
-        h('span', { className: 'claude-code-hero-greeting' }, t(`greeting.weekday.${day}`)),
+        h('span', { className: 'claude-code-hero-greeting' }, greeting),
       );
     }
 
     function ClaudePlaceholder({ t }) {
       return h('span', null, t('placeholder.hero'));
+    }
+
+    const CLAWD_PIXEL = 4;
+    const CLAWD_WIDTH = 18 * CLAWD_PIXEL;
+    const CLAWD_HEIGHT = 6 * CLAWD_PIXEL;
+    const CLAWD_SLEEP_MS = 120000;
+    const CLAWD_INTERACT_MS = 420;
+    const CLAWD_ERROR_MS = 1500;
+    const CLAWD_SPINNER_RESERVE = 16;
+    const CLAWD_BASE_MATRIX = [
+      [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+      [0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0],
+      [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+      [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+      [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    ];
+    const CLAWD_THINKING_FRAMES = ['·', '✢', '✳', '∗', '✻', '✽', '✻', '∗', '✳', '✢'];
+    const CLAWD_ERROR_OFFSETS = [-1, 1, -1, 1, 0];
+    const CLAWD_STATE_KEYS = {
+      IDLE: 'clawd.state.idle',
+      THINKING: 'clawd.state.thinking',
+      WORKING: 'clawd.state.working',
+      WAITING: 'clawd.state.waiting',
+      ASLEEP: 'clawd.state.asleep',
+      ERROR: 'clawd.state.error',
+      INTERACT_JUMP: 'clawd.state.interact',
+    };
+    const CLAWD_SELECT_SESSIONS = state => state;
+    const CLAWD_SELECT_STATUS = state => state;
+
+    function useClawdSessionFallback() {
+      return null;
+    }
+
+    function useClawdReducedMotion() {
+      const [reduced, setReduced] = React.useState(() => typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      React.useEffect(() => {
+        if (typeof window.matchMedia !== 'function') return undefined;
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const handler = () => setReduced(query.matches);
+        if (typeof query.addEventListener === 'function') query.addEventListener('change', handler);
+        else if (typeof query.addListener === 'function') query.addListener(handler);
+        return () => {
+          if (typeof query.removeEventListener === 'function') query.removeEventListener('change', handler);
+          else if (typeof query.removeListener === 'function') query.removeListener(handler);
+        };
+      }, []);
+      return reduced;
+    }
+
+    function cloneClawdMatrix(matrix) {
+      return matrix.map(row => [...row]);
+    }
+
+    function generateClawdFrame(state, tick, isBlinking) {
+      const frame = cloneClawdMatrix(CLAWD_BASE_MATRIX);
+      // The state table keeps IDLE's breathing rhythm during THINKING.
+      const shouldSquash = ((state === 'IDLE' || state === 'THINKING') && tick % 2 === 1)
+        || state === 'ASLEEP'
+        || (state === 'INTERACT_JUMP' && tick === 0);
+
+      if (shouldSquash) {
+        const squashed = Array.from({ length: 6 }, () => Array(18).fill(0));
+        for (let y = 0; y <= 3; y += 1) squashed[y + 1] = [...CLAWD_BASE_MATRIX[y]];
+        squashed[4][4] = 1;
+        squashed[4][6] = 1;
+        squashed[4][11] = 1;
+        squashed[4][13] = 1;
+        for (let y = 0; y < 6; y += 1) frame[y] = squashed[y];
+      }
+
+      if (state === 'WORKING') {
+        const phase = tick % 4;
+        if (phase === 1) {
+          frame[4][4] = 0; frame[5][4] = 1;
+          frame[4][13] = 0; frame[5][13] = 1;
+        } else if (phase === 3) {
+          frame[4][6] = 0; frame[5][6] = 1;
+          frame[4][11] = 0; frame[5][11] = 1;
+        }
+      }
+
+      if (state === 'INTERACT_JUMP' && (tick === 1 || tick === 2)) {
+        frame[2][1] = 0; frame[1][1] = 1;
+        frame[2][16] = 0; frame[1][16] = 1;
+      }
+
+      const eyeRow = shouldSquash ? 2 : 1;
+      if (state === 'ASLEEP' || isBlinking) {
+        frame[eyeRow][5] = 1;
+        frame[eyeRow][12] = 1;
+      } else {
+        frame[eyeRow][5] = 0;
+        frame[eyeRow][12] = 0;
+      }
+
+      return frame;
+    }
+
+    function clawdMotionFor(state) {
+      if (state === 'WORKING') return { allowed: true, min: 55, max: 95 };
+      if (state === 'THINKING') return { allowed: true, min: 18, max: 32 };
+      if (state === 'IDLE') return { allowed: true, min: 22, max: 44 };
+      return { allowed: false, min: 0, max: 0 };
+    }
+
+    function ClawdCompanion({ t, useSessions, useSessionStatus }) {
+      const petRef = React.useRef(null);
+      const hintRef = React.useRef(null);
+      const stateRef = React.useRef('IDLE');
+      const reducedMotion = useClawdReducedMotion();
+      const reducedMotionRef = React.useRef(reducedMotion);
+      reducedMotionRef.current = reducedMotion;
+      const readSessions = typeof useSessions === 'function' ? useSessions : useClawdSessionFallback;
+      const readStatus = typeof useSessionStatus === 'function' ? useSessionStatus : useClawdSessionFallback;
+      const sessionList = readSessions(CLAWD_SELECT_SESSIONS);
+      const statusMap = readStatus(CLAWD_SELECT_STATUS);
+      const [frameNow, setFrameNow] = React.useState(() => performance.now());
+      const [blinking, setBlinking] = React.useState(false);
+      const [asleep, setAsleep] = React.useState(false);
+      const [jumpAt, setJumpAt] = React.useState(0);
+      const [errorFlash, setErrorFlash] = React.useState(null);
+      const lastErrorRef = React.useRef({ sessionId: null, loaded: false, seq: 0 });
+      const animationStartRef = React.useRef(performance.now());
+      const previousStateRef = React.useRef('');
+
+      const view = React.useMemo(() => {
+        const byId = sessionList?.byId;
+        if (!byId) return null;
+        const rows = Object.values(byId);
+        let row = rows.find(candidate => (candidate.retainedBy?.mainView ?? 0) > 0);
+        if (!row) row = rows.find(candidate => candidate.running === true);
+        if (!row) return null;
+        const full = sessionList.projectionsBySession?.[row.id]?.values;
+        const summary = row.projectionValues;
+        const projection = (full && full.clawdActivity) || (summary && summary.clawdActivity) || null;
+        return { id: row.id, row, projection };
+      }, [sessionList]);
+
+      const status = view?.id && statusMap && typeof statusMap.get === 'function'
+        ? statusMap.get(view.id)
+        : undefined;
+      const running = status?.running === true || view?.row?.running === true;
+      const waiting = status?.pendingInteraction != null;
+      const projection = view?.projection;
+      const phase = projection?.phase === 'working' || projection?.phase === 'thinking'
+        ? projection.phase
+        : 'idle';
+      const activeTool = typeof projection?.tool === 'string' && projection.tool
+        ? projection.tool
+        : null;
+      const projectionErrorSeq = Number.isInteger(projection?.errorSeq) ? projection.errorSeq : 0;
+      const projectionErrorTool = typeof projection?.errorTool === 'string' && projection.errorTool
+        ? projection.errorTool
+        : null;
+      const activeNow = Boolean(waiting || running || phase === 'working' || phase === 'thinking');
+
+      React.useEffect(() => {
+        if (activeNow) {
+          setAsleep(false);
+          return undefined;
+        }
+        setAsleep(false);
+        const timer = setTimeout(() => setAsleep(true), CLAWD_SLEEP_MS);
+        return () => clearTimeout(timer);
+      }, [activeNow, view?.id]);
+
+      React.useEffect(() => {
+        const id = view?.id || null;
+        const loaded = Boolean(projection);
+        const seq = loaded ? projectionErrorSeq : 0;
+        const previous = lastErrorRef.current;
+        if (previous.sessionId !== id) {
+          lastErrorRef.current = { sessionId: id, loaded, seq };
+          return;
+        }
+        if (!previous.loaded) {
+          lastErrorRef.current = { sessionId: id, loaded, seq };
+          return;
+        }
+        lastErrorRef.current = { sessionId: id, loaded, seq };
+        if (loaded && seq > 0 && seq !== previous.seq) {
+          setErrorFlash({ tool: projectionErrorTool, until: performance.now() + CLAWD_ERROR_MS });
+        }
+      }, [view?.id, projection, projectionErrorSeq, projectionErrorTool]);
+
+      React.useEffect(() => {
+        if (!errorFlash) return undefined;
+        const timer = setTimeout(
+          () => setErrorFlash(null),
+          Math.max(0, errorFlash.until - performance.now()),
+        );
+        return () => clearTimeout(timer);
+      }, [errorFlash]);
+
+      const triggerJump = React.useCallback(() => {
+        setJumpAt(performance.now());
+      }, []);
+
+      React.useEffect(() => {
+        if (!jumpAt) return undefined;
+        const timer = setTimeout(() => setJumpAt(0), CLAWD_INTERACT_MS);
+        return () => clearTimeout(timer);
+      }, [jumpAt]);
+
+      let effectiveState = 'IDLE';
+      if (jumpAt) effectiveState = 'INTERACT_JUMP';
+      else if (errorFlash) effectiveState = 'ERROR';
+      else if (waiting) effectiveState = 'WAITING';
+      else if (phase === 'working') effectiveState = 'WORKING';
+      else if (phase === 'thinking' || running) effectiveState = 'THINKING';
+      else if (asleep) effectiveState = 'ASLEEP';
+      stateRef.current = effectiveState;
+
+      React.useEffect(() => {
+        if (reducedMotion) return undefined;
+        const period = effectiveState === 'THINKING' ? 120
+          : effectiveState === 'WORKING' ? 160
+            : effectiveState === 'ERROR' ? 75
+              : effectiveState === 'INTERACT_JUMP' ? 105
+                : effectiveState === 'ASLEEP' ? 900
+                  : effectiveState === 'IDLE' ? 700
+                    : 0;
+        if (!period) return undefined;
+        const timer = setInterval(() => setFrameNow(performance.now()), period);
+        return () => clearInterval(timer);
+      }, [effectiveState, reducedMotion]);
+
+      React.useEffect(() => {
+        if (reducedMotion || (effectiveState !== 'IDLE' && effectiveState !== 'WAITING')) {
+          setBlinking(false);
+          return undefined;
+        }
+        let cancelled = false;
+        let blinkTimer = 0;
+        let clearTimer = 0;
+        const schedule = () => {
+          blinkTimer = setTimeout(() => {
+            if (cancelled) return;
+            setBlinking(true);
+            clearTimer = setTimeout(() => {
+              if (cancelled) return;
+              setBlinking(false);
+              schedule();
+            }, 120);
+          }, 3000 + Math.random() * 2000);
+        };
+        schedule();
+        return () => {
+          cancelled = true;
+          clearTimeout(blinkTimer);
+          clearTimeout(clearTimer);
+        };
+      }, [effectiveState, reducedMotion]);
+
+      if (previousStateRef.current !== effectiveState) {
+        previousStateRef.current = effectiveState;
+        animationStartRef.current = performance.now();
+      }
+      const elapsed = reducedMotion ? 0 : Math.max(0, frameNow - animationStartRef.current);
+      let tick = 0;
+      let isBlinking = false;
+      let spinnerIndex = 0;
+      let sleepChar = 'z';
+      let shakeOffset = 0;
+      let jumpOffset = 0;
+      if (effectiveState === 'IDLE') {
+        tick = Math.floor(elapsed / 700);
+        isBlinking = blinking && !reducedMotion;
+      } else if (effectiveState === 'THINKING') {
+        tick = Math.floor(elapsed / 700);
+        spinnerIndex = Math.floor(elapsed / 120) % CLAWD_THINKING_FRAMES.length;
+      } else if (effectiveState === 'WORKING') {
+        tick = Math.floor(elapsed / 160);
+      } else if (effectiveState === 'WAITING') {
+        isBlinking = blinking && !reducedMotion;
+      } else if (effectiveState === 'ASLEEP') {
+        sleepChar = Math.floor(elapsed / 900) % 2 === 0 ? 'z' : 'Z';
+      } else if (effectiveState === 'ERROR') {
+        shakeOffset = CLAWD_ERROR_OFFSETS[Math.min(4, Math.floor(elapsed / 75))];
+      } else if (effectiveState === 'INTERACT_JUMP') {
+        tick = Math.min(3, Math.floor(elapsed / 105));
+        jumpOffset = tick === 1 || tick === 2 ? -CLAWD_PIXEL : 0;
+      }
+
+      const matrix = generateClawdFrame(effectiveState, tick, isBlinking);
+      const stateLabel = t(CLAWD_STATE_KEYS[effectiveState] || CLAWD_STATE_KEYS.IDLE);
+      let toolLabel = '';
+      if (effectiveState === 'WORKING' && activeTool) toolLabel = activeTool;
+      else if (effectiveState === 'ERROR' && errorFlash?.tool) toolLabel = errorFlash.tool;
+      const stateLine = toolLabel ? `${stateLabel} · ${toolLabel}` : stateLabel;
+      const actionHint = t('clawd.action');
+      const ariaLabel = `${t('clawd.label')} — ${stateLine}. ${actionHint}`;
+      let svgStyle;
+      if (shakeOffset) svgStyle = { transform: `translateX(${shakeOffset}px)` };
+      else if (jumpOffset) svgStyle = { transform: `translateY(${jumpOffset}px)` };
+
+      React.useEffect(() => {
+        const pet = petRef.current;
+        const hint = hintRef.current;
+        if (!pet || !hint) return undefined;
+
+        let raf = 0;
+        let lastTime = performance.now();
+        let x = 0;
+        let y = 0;
+        let target = null;
+        let nextMoveAt = lastTime + 1200;
+        let speed = 0;
+        let hovered = false;
+        let focused = false;
+        let dragging = false;
+        let dragMoved = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        const hintSize = { width: 0, height: 0 };
+        let hintObserver = null;
+        let box = { minX: 7, minY: 8, maxX: 7, maxY: 8 };
+
+        function bounds() {
+          const top = document.documentElement.hasAttribute('data-windows-titlebar') ? 48 : 8;
+          const minX = 7;
+          const minY = top;
+          const maxX = Math.max(minX, window.innerWidth - CLAWD_WIDTH - CLAWD_SPINNER_RESERVE - 7);
+          const maxY = Math.max(minY, window.innerHeight - CLAWD_HEIGHT - 7);
+          return { minX, minY, maxX, maxY };
+        }
+
+        function measureHint() {
+          hintSize.width = hint.offsetWidth;
+          hintSize.height = hint.offsetHeight;
+        }
+
+        function positionHint() {
+          if (hint.dataset.mode === 'hidden') return;
+          if (!hintSize.width || !hintSize.height) measureHint();
+          if (!hintSize.width || !hintSize.height) return;
+          const minTop = (document.documentElement.hasAttribute('data-windows-titlebar') ? 48 : 4) + 4;
+          let left = x + CLAWD_WIDTH / 2 - hintSize.width / 2;
+          let top = y - hintSize.height - 8;
+          if (top < minTop) {
+            top = y + CLAWD_HEIGHT + 8;
+            if (top + hintSize.height > window.innerHeight - 4) {
+              top = Math.max(minTop, window.innerHeight - hintSize.height - 4);
+            }
+          }
+          left = Math.min(Math.max(left, 4), Math.max(4, window.innerWidth - hintSize.width - 4));
+          top = Math.min(Math.max(top, minTop), Math.max(minTop, window.innerHeight - hintSize.height - 4));
+          hint.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+        }
+
+        function refreshHint() {
+          const mode = !dragging && (hovered || focused) ? 'visible' : 'hidden';
+          if (hint.dataset.mode !== mode) hint.dataset.mode = mode;
+          if (mode === 'visible') {
+            measureHint();
+            positionHint();
+          }
+        }
+
+        function applyPosition() {
+          pet.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          if (hint.dataset.mode !== 'hidden') positionHint();
+        }
+
+        function onPointerEnter() {
+          hovered = true;
+          refreshHint();
+        }
+
+        function onPointerLeave() {
+          hovered = false;
+          refreshHint();
+        }
+
+        function onPointerDown(event) {
+          if (event.button !== 0) return;
+          dragging = true;
+          dragMoved = false;
+          hovered = true;
+          dragStartX = event.clientX;
+          dragStartY = event.clientY;
+          const rect = pet.getBoundingClientRect();
+          dragOffsetX = event.clientX - rect.left;
+          dragOffsetY = event.clientY - rect.top;
+          target = null;
+          nextMoveAt = performance.now() + 450;
+          pet.classList.add('is-dragging');
+          try {
+            pet.setPointerCapture(event.pointerId);
+          } catch {
+            // Pointer capture is best-effort; dragging still works inside the window.
+          }
+          refreshHint();
+          event.preventDefault();
+        }
+
+        function onPointerMove(event) {
+          if (!dragging) return;
+          if (!dragMoved) {
+            if (Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY) <= 4) return;
+            dragMoved = true;
+          }
+          x = Math.min(Math.max(event.clientX - dragOffsetX, box.minX), box.maxX);
+          y = Math.min(Math.max(event.clientY - dragOffsetY, box.minY), box.maxY);
+          applyPosition();
+        }
+
+        function endDrag(event, allowClick) {
+          if (!dragging) return;
+          dragging = false;
+          try {
+            pet.releasePointerCapture(event.pointerId);
+          } catch {
+            // The browser may already have released the capture.
+          }
+          pet.classList.remove('is-dragging');
+          const rect = pet.getBoundingClientRect();
+          hovered = Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
+            ? event.clientX >= rect.left && event.clientX <= rect.right
+              && event.clientY >= rect.top && event.clientY <= rect.bottom
+            : false;
+          target = null;
+          nextMoveAt = performance.now() + 650 + Math.random() * 900;
+          if (!dragMoved && allowClick) triggerJump();
+          refreshHint();
+        }
+
+        function onPointerUp(event) {
+          endDrag(event, true);
+        }
+
+        function onPointerCancel(event) {
+          endDrag(event, false);
+        }
+
+        function onFocus() {
+          focused = true;
+          refreshHint();
+        }
+
+        function onBlur() {
+          focused = false;
+          if (dragging) {
+            dragging = false;
+            pet.classList.remove('is-dragging');
+            target = null;
+            nextMoveAt = performance.now() + 650;
+          }
+          refreshHint();
+        }
+
+        function onKeyDown(event) {
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.code !== 'Enter' && event.code !== 'Space') return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat) triggerJump();
+        }
+
+        function onResize() {
+          box = bounds();
+          x = Math.min(Math.max(x, box.minX), box.maxX);
+          y = Math.min(Math.max(y, box.minY), box.maxY);
+          if (target) {
+            target.x = Math.min(Math.max(target.x, box.minX), box.maxX);
+            target.y = Math.min(Math.max(target.y, box.minY), box.maxY);
+          }
+          if (hint.dataset.mode === 'visible') {
+            measureHint();
+            positionHint();
+          }
+          applyPosition();
+        }
+
+        function frame(now) {
+          const dt = Math.min(now - lastTime, 64);
+          lastTime = now;
+          const motion = clawdMotionFor(stateRef.current);
+          if (!motion.allowed) {
+            target = null;
+            nextMoveAt = now + 500;
+          } else if (!reducedMotionRef.current && !dragging && !hovered && !focused) {
+            if (!target && now >= nextMoveAt) {
+              const rangeX = Math.max(0, box.maxX - box.minX);
+              const rangeY = Math.max(0, box.maxY - box.minY);
+              target = {
+                x: box.minX + Math.random() * rangeX,
+                y: box.minY + Math.random() * rangeY,
+              };
+              speed = motion.min + Math.random() * (motion.max - motion.min);
+            }
+            if (target) {
+              const dx = target.x - x;
+              const dy = target.y - y;
+              const distance = Math.hypot(dx, dy);
+              const step = (speed * dt) / 1000;
+              if (distance <= step + 0.5) {
+                x = target.x;
+                y = target.y;
+                target = null;
+                applyPosition();
+                nextMoveAt = now + 650 + Math.random() * 1800;
+              } else {
+                x += (dx / distance) * step;
+                y += (dy / distance) * step;
+                applyPosition();
+              }
+            }
+          }
+          raf = requestAnimationFrame(frame);
+        }
+
+        window.addEventListener('resize', onResize);
+        pet.addEventListener('pointerenter', onPointerEnter);
+        pet.addEventListener('pointerleave', onPointerLeave);
+        pet.addEventListener('pointerdown', onPointerDown);
+        pet.addEventListener('pointermove', onPointerMove);
+        pet.addEventListener('pointerup', onPointerUp);
+        pet.addEventListener('pointercancel', onPointerCancel);
+        pet.addEventListener('focus', onFocus);
+        pet.addEventListener('blur', onBlur);
+        pet.addEventListener('keydown', onKeyDown);
+        if (typeof ResizeObserver === 'function') {
+          hintObserver = new ResizeObserver(() => {
+            if (hint.dataset.mode === 'hidden') return;
+            measureHint();
+            positionHint();
+          });
+          hintObserver.observe(hint);
+        }
+
+        box = bounds();
+        x = Math.max(box.minX, box.maxX - 22);
+        y = Math.max(box.minY, box.minY + (box.maxY - box.minY) * 0.78);
+        pet.dataset.ready = 'true';
+        applyPosition();
+        refreshHint();
+        lastTime = performance.now();
+        raf = requestAnimationFrame(frame);
+
+        return () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener('resize', onResize);
+          pet.removeEventListener('pointerenter', onPointerEnter);
+          pet.removeEventListener('pointerleave', onPointerLeave);
+          pet.removeEventListener('pointerdown', onPointerDown);
+          pet.removeEventListener('pointermove', onPointerMove);
+          pet.removeEventListener('pointerup', onPointerUp);
+          pet.removeEventListener('pointercancel', onPointerCancel);
+          pet.removeEventListener('focus', onFocus);
+          pet.removeEventListener('blur', onBlur);
+          pet.removeEventListener('keydown', onKeyDown);
+          if (hintObserver) hintObserver.disconnect();
+        };
+      }, [triggerJump]);
+
+      const pixels = [];
+      for (let y = 0; y < matrix.length; y += 1) {
+        for (let x = 0; x < matrix[y].length; x += 1) {
+          if (matrix[y][x] === 1) {
+            pixels.push(h('rect', {
+              key: `${y}-${x}`,
+              x: x * CLAWD_PIXEL,
+              y: y * CLAWD_PIXEL,
+              width: CLAWD_PIXEL,
+              height: CLAWD_PIXEL,
+            }));
+          }
+        }
+      }
+
+      return h('div', {
+        className: 'claude-code-clawd-layer',
+        'data-claude-clawd': '',
+      },
+        h('button', {
+          type: 'button',
+          className: 'claude-code-clawd',
+          ref: petRef,
+          'data-state': effectiveState,
+          tabIndex: 0,
+          'aria-label': ariaLabel,
+        },
+          h('svg', {
+            className: 'claude-code-clawd__svg',
+            width: CLAWD_WIDTH,
+            height: CLAWD_HEIGHT,
+            viewBox: `0 0 ${CLAWD_WIDTH} ${CLAWD_HEIGHT}`,
+            shapeRendering: 'crispEdges',
+            fill: 'currentColor',
+            style: svgStyle,
+            'aria-hidden': 'true',
+            focusable: 'false',
+          }, pixels),
+          effectiveState === 'THINKING'
+            ? h('span', {
+                className: 'claude-code-clawd__spinner',
+                'aria-hidden': 'true',
+              }, CLAWD_THINKING_FRAMES[spinnerIndex])
+            : null,
+          effectiveState === 'ASLEEP'
+            ? h('span', {
+                className: 'claude-code-clawd__sleep',
+                'aria-hidden': 'true',
+              }, sleepChar)
+            : null,
+        ),
+        h('div', {
+          className: 'claude-code-clawd__hint',
+          ref: hintRef,
+          'data-mode': 'hidden',
+          'aria-hidden': 'true',
+        },
+          h('span', { className: 'claude-code-clawd__hint-state' }, stateLine),
+          h('span', { className: 'claude-code-clawd__hint-action' }, actionHint),
+        ),
+      );
     }
 
     function IconSearch({ size = 16, marker }) {
@@ -852,7 +1513,10 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['theme', 'slots', 'layout', 'locale', 'uiWorkspace', 'sessions'],
+      inject: [
+        'theme', 'slots', 'layout', 'locale', 'uiWorkspace', 'sessions',
+        'uiSession', 'uiSession.sessionStatus',
+      ],
       apply(ctx) {
         if (typeof document === 'undefined') return;
 
@@ -1006,6 +1670,13 @@ window.__ModuleLoader__.load({
             startSession: () => ctx.uiWorkspace.startSession(),
           }),
         }, TopBar));
+
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'claude-code-clawd',
+          order: 20,
+          locale: SKIN_NS,
+        }, ClawdCompanion));
 
         ctx.slots.inject('sidebar.session.action', () => ctx.slots.register({
           name: 'sidebar.session.action',

@@ -12,6 +12,21 @@ const outIndex = args.indexOf('--out')
 const outDir = outIndex !== -1 && args[outIndex + 1]
   ? path.resolve(root, args[outIndex + 1])
   : path.join(root, 'lib')
+const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+const fallbackSpark = readJson(path.join(root, 'src', 'claude-spark-fallback.json'))
+const privateSparkFile = path.join(root, 'assets', 'private', 'claude-spark.json')
+const usingPrivateSpark = !publicBuild && fs.existsSync(privateSparkFile)
+const spark = usingPrivateSpark
+  ? readJson(privateSparkFile)
+  : fallbackSpark
+const privateProfileFile = path.join(root, 'assets', 'private', 'profile.json')
+const privateProfile = !publicBuild && fs.existsSync(privateProfileFile)
+  ? readJson(privateProfileFile)
+  : {}
+const profileName = typeof privateProfile.name === 'string' ? privateProfile.name.trim() : ''
+if (!publicBuild && !fs.existsSync(privateSparkFile)) {
+  console.warn('Claude Spark: assets/private/claude-spark.json is missing; using the public fallback mark.')
+}
 
 const fontFaces = [
   {
@@ -88,9 +103,12 @@ const clientSource = fs.readFileSync(path.join(root, 'src', 'client.js'), 'utf8'
 const client = clientSource
   .replace('__CSS__', JSON.stringify(css))
   .replace('__TOKEN_OVERRIDES__', JSON.stringify(tokens))
+  .replace('__CLAUDE_SPARK__', JSON.stringify(spark))
+  .replace('__CLAUDE_PROFILE_NAME__', JSON.stringify(profileName))
   .replace('__DEV_DIAGNOSTICS__', process.env.CLAUDE_SKIN_DIAGNOSTICS === '1' ? 'true' : 'false')
 
 fs.mkdirSync(outDir, { recursive: true })
 fs.writeFileSync(path.join(outDir, 'client.js'), client)
 const fontNote = publicBuild ? 'public fallback, no private fonts' : `${fontFaces.length} font faces`
-console.log(`built ${path.relative(root, path.join(outDir, 'client.js'))} (${Buffer.byteLength(client)} bytes, ${fontNote})`)
+const logoNote = usingPrivateSpark ? 'private Claude Spark logo' : 'CC0 Simple Icons fallback logo'
+console.log(`built ${path.relative(root, path.join(outDir, 'client.js'))} (${Buffer.byteLength(client)} bytes, ${fontNote}; ${logoNote}; programmatic 18x6 Clawd)`)
