@@ -10,6 +10,7 @@ A community, Windows-first Claude Code Desktop–style skin for DeepSeek Harness
 ![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.x-191919?style=flat-square)
 ![Windows-first](https://img.shields.io/badge/platform-Windows%20first-0078D4?style=flat-square)
 ![License](https://img.shields.io/github/license/ZZpoi-chino/dsh-claude-code-skin?style=flat-square)
+![Release](https://img.shields.io/github/v/release/ZZpoi-chino/dsh-claude-code-skin?style=flat-square)
 
 > 独立社区项目，与 Anthropic 无关联。公开构建不包含 Anthropic 专有字体、官方 Clawd 动作帧或提取的官方 Spark 路径；详见 [Distribution](#distribution)。
 
@@ -53,7 +54,7 @@ npm run build:public
 
 `npm run build:public` writes `lib/client.js` with public-safe assets (system fonts, the CC0 Spark fallback, the programmatic 18×6 Clawd and the Claude thinking spinner). Then add this folder as a DSH bundle (Plugins → Add plugin, or the bundle-install tool). The Host half registers the `clawdActivity` session projection and needs `zod`, which `npm install` provides.
 
-Packaged previews are on [Releases](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases). The previous [v0.1.0 package](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases/tag/v0.1.0) predates the 18×6 Clawd and thinking-spinner changes; the next packaged release is pending. If you unpack a release manually, run `npm install --omit=dev` in its package folder before enabling it.
+Packaged previews are on [Releases](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases). The current [v0.2.0 package](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases/tag/v0.2.0) includes the 18×6 Clawd and Claude-style thinking spinner. Download `dsh-claude-code-skin-0.2.0.tgz`, extract it, run `npm install --omit=dev` in the extracted package folder, and add that folder as a DSH bundle (the Host half needs `zod`).
 
 ## What is implemented / 已实现内容
 
@@ -133,6 +134,8 @@ npm run build:public
 ```
 
 That writes the fallback bundle to `lib/client.js` without embedding any font bytes; the programmatic 18×6 Clawd is included in both builds. The build also falls back automatically when `assets/private/fonts/` is absent. Use `node build.mjs --out <directory>` to write a bundle somewhere other than `lib/`.
+
+Pushing a `v*` tag runs the public release workflow: it installs dependencies, builds the public client, packs the tarball and creates a GitHub Release with the matching notes file under `docs/release-notes/<tag>.md` when present.
 
 ### Developer diagnostics
 
