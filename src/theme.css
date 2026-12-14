@@ -1,0 +1,837 @@
+body[data-dsh-claude-skin] {
+  --dsw-alias-border-l3: rgba(0, 0, 0, 0.10) !important;
+  --dsw-alias-border-l4: rgba(0, 0, 0, 0.16) !important;
+  --dsw-alias-label-tertiary: rgba(0, 0, 0, 0.45) !important;
+  --dsw-alias-label-caption: rgba(0, 0, 0, 0.40) !important;
+  --dsw-alias-button-info-fill: #191919 !important;
+  --dsw-alias-button-info-hover: #333333 !important;
+  --dsw-alias-label-on-color: #ffffff !important;
+  --dsw-alias-interactive-bg-hover: rgba(0, 0, 0, 0.04) !important;
+  --dsw-alias-interactive-bg-hover-solid: rgba(0, 0, 0, 0.06) !important;
+  --dsw-specific-bubble: #f4f2f3 !important;
+  --dsw-specific-input-major: #ffffff !important;
+  --dsw-specific-selector: #f1f1ef !important;
+  --dsh-font-family-text-default: "Anthropic Sans", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif !important;
+  --dsh-font-family-code-default: "Anthropic Mono", "Cascadia Mono", "SF Mono",
+    "JetBrains Mono", Consolas, monospace !important;
+  --dsh-font-family-text: "Anthropic Sans", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif !important;
+  --dsh-font-family-code: "Anthropic Mono", "Cascadia Mono", "SF Mono",
+    "JetBrains Mono", Consolas, monospace !important;
+  --dsw-font-family: "Anthropic Sans", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif !important;
+  --ds-font-family-code: "Anthropic Mono", "Cascadia Mono", "SF Mono",
+    "JetBrains Mono", Consolas, monospace !important;
+  --dsw-radius-xs: 5px;
+  --dsw-radius-sm: 8px;
+  --dsw-radius-md: 10px;
+  --dsw-radius-lg: 14px;
+  --dsw-radius-xl: 16px;
+  --dsw-radius-panel: 16px;
+  font-family: var(--dsw-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] {
+  --dsw-alias-border-l3: rgba(255, 255, 255, 0.10) !important;
+  --dsw-alias-border-l4: rgba(255, 255, 255, 0.16) !important;
+  --dsw-alias-label-tertiary: rgba(255, 255, 255, 0.45) !important;
+  --dsw-alias-label-caption: rgba(255, 255, 255, 0.38) !important;
+  --dsw-alias-button-info-fill: #efefef !important;
+  --dsw-alias-button-info-hover: #d7d7d7 !important;
+  --dsw-alias-label-on-color: #191919 !important;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06) !important;
+  --dsw-alias-interactive-bg-hover-solid: rgba(255, 255, 255, 0.10) !important;
+  --dsw-specific-bubble: #303030 !important;
+  --dsw-specific-input-major: #303030 !important;
+  --dsw-specific-selector: #3a3a3a !important;
+}
+
+body[data-dsh-claude-skin] ::selection {
+  background: rgba(217, 119, 87, 0.28);
+}
+
+/* The active conversation tab uses Claude's clay accent instead of the
+   DeepSeek business blue. Links and focus indicators keep their own blue. */
+body[data-dsh-claude-skin] .an3WzG_tabActive {
+  color: var(--dsw-alias-brand-primary) !important;
+}
+
+body[data-dsh-claude-skin] .an3WzG_tabActive::after {
+  background: var(--dsw-alias-brand-primary) !important;
+}
+
+/* The Claude Code Desktop shell keeps its left title-bar strip on the
+   sidebar tone, with the caption controls sharing the main tone. */
+html[data-windows-titlebar] [data-windows-menu] {
+  display: none !important;
+}
+
+html[data-windows-titlebar] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--dsh-windows-titlebar-height, 40px);
+  background: linear-gradient(
+    to right,
+    var(--dsw-specific-sidebar-fill, #1f1f1f) 0,
+    var(--dsw-specific-sidebar-fill, #1f1f1f) var(--dsh-windows-sidebar-width, 280px),
+    var(--dsw-alias-bg-base, #191919) var(--dsh-windows-sidebar-width, 280px)
+  );
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* The DeepSeek wordmark does not belong to the Claude chrome. The caption
+   toggle remains in the Windows title bar. */
+.wtg9ga_brand {
+  display: none !important;
+}
+
+html[data-windows-titlebar] .wtg9ga_logoRow {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* The skin replaces the stock title-bar toggle with the Claude-style top bar. */
+html[data-windows-titlebar] .wtg9ga_toggle {
+  display: none !important;
+}
+
+.claude-code-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: var(--dsh-windows-sidebar-width, 280px);
+  height: var(--dsh-windows-titlebar-height, 40px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+.claude-code-topbar__button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.claude-code-topbar__button:hover,
+.claude-code-topbar__button[aria-expanded="true"],
+.claude-code-topbar__button[aria-pressed="true"] {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-topbar__button--active {
+  background: #404040;
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-claude-skin]:not([data-ds-dark-theme]) .claude-code-topbar__button--active {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--dsw-alias-label-primary);
+}
+
+.claude-code-topbar__button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.claude-code-topbar__button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
+.claude-code-topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.claude-code-topbar__tools .claude-code-topbar__button {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.claude-code-topbar__menu {
+  position: absolute;
+  top: calc(var(--dsh-windows-titlebar-height, 40px) + 6px);
+  left: 14px;
+  z-index: 30;
+  min-width: 210px;
+  max-height: min(420px, calc(100vh - 80px));
+  overflow: auto;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-overlay);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.claude-code-topbar__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.claude-code-topbar__item--action {
+  margin-bottom: 3px;
+}
+
+.claude-code-topbar__item:hover,
+.claude-code-topbar__item:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));
+  outline: none;
+}
+
+.claude-code-topbar__empty {
+  padding: 8px 10px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* The Code catalog keeps only the scheduled-task and plugin/customize rows in
+   the navigation; every other panel, including the custom chat-style pages,
+   remains reachable through the top-bar menu. */
+html[data-windows-titlebar] .wtg9ga_panelEntry {
+  display: none !important;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]),
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
+  display: flex !important;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) {
+  order: 1;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
+  order: 2;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle,
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle {
+  font-size: 0 !important;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after,
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+/* The stock plugin pinwheel reads as settings, not the Code tab's Customize
+   box. Replace only this sidebar glyph with a toolbox outline. */
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph > * {
+  display: none !important;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6.5' width='14' height='9.5' rx='2'/%3E%3Cpath d='M7.5 6.5V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6.5' width='14' height='9.5' rx='2'/%3E%3Cpath d='M7.5 6.5V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after {
+  content: "定时任务";
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
+  content: "自定义";
+}
+
+html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after {
+  content: "Scheduled tasks";
+}
+
+html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
+  content: "Customize";
+}
+
+html[data-windows-titlebar] .wtg9ga_moreAnchor,
+html[data-windows-titlebar] .wtg9ga_panelUnpin {
+  display: none !important;
+}
+
+html[data-windows-titlebar] .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) .wtg9ga_panelTitle::after {
+  content: "测试版";
+  margin-left: 8px;
+  padding: 1px 5px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 5px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 14px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) .wtg9ga_panelTitle::after {
+  content: "Beta";
+}
+
+/* Custom Claude navigation pages. */
+.claude-code-page {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 34px 28px 96px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+}
+
+.claude-code-page__inner {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.claude-code-page__title {
+  margin: 0 0 26px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+}
+
+.claude-code-page__subtitle {
+  margin: -14px 0 24px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* The active tab underline and the send button use neutral/clay chrome in
+   the Claude shell; the composer's add control is a bare glyph like Claude's. */
+body[data-dsh-claude-skin] .GRgSLq_add {
+  background: transparent !important;
+}
+
+.claude-code-new-session__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.claude-code-new-session__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-windows-titlebar] .wtg9ga_collapsed .claude-code-new-session {
+  display: none !important;
+}
+
+/* Code-tab workspace region: a flat recent-session list replacing the
+   workspace tree. The workspace management surfaces remain available from
+   the product's own project pickers and the top-bar menu. */
+.claude-code-recent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 4px 8px 10px;
+}
+
+.claude-code-recent__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 6px 4px 4px 8px;
+}
+
+.claude-code-recent__title {
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.claude-code-recent__search {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.claude-code-recent__search:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.claude-code-recent__search:focus-visible,
+.claude-code-recent__row:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.claude-code-recent__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+}
+
+.claude-code-recent__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claude-code-recent__row:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.claude-code-recent__row--current {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-recent__row--current {
+  background: #404040;
+}
+
+.claude-code-recent__dot {
+  box-sizing: border-box;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--dsw-alias-label-tertiary);
+  border-radius: 50%;
+}
+
+.claude-code-recent__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claude-code-recent__empty {
+  padding: 8px 10px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* New-session hero: the official DeepSeek whale canvas and branded headline
+   are replaced by a Claude spark and a serif weekday greeting. */
+body[data-dsh-claude-skin] [data-home-whale] {
+  display: none !important;
+}
+
+body[data-dsh-claude-skin] .WOwLGG_headline .WOwLGG_titleGroup {
+  display: none !important;
+}
+
+body[data-dsh-claude-skin] .claude-code-hero-headline {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+body[data-dsh-claude-skin] .claude-code-spark {
+  flex: none;
+  color: var(--dsw-alias-brand-primary);
+}
+
+body[data-dsh-claude-skin] .claude-code-hero-greeting {
+  font-family: "Anthropic Serif", "Songti SC", "SimSun", serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* The home composer sits directly under the greeting; workspace and preset
+   pickers move to the row below the prompt, matching Claude's home layout. */
+body[data-dsh-claude-skin] .an3WzG_composerHero .WOwLGG_root {
+  order: 0;
+}
+
+body[data-dsh-claude-skin] .an3WzG_composerHero .GRgSLq_root {
+  order: 2;
+}
+
+body[data-dsh-claude-skin] .an3WzG_composerHero .an3WzG_heroWorkspaceRow {
+  order: 3;
+  padding-right: 360px;
+}
+
+/* Keep the screenshot/target home shape: the prompt card holds add and send,
+   while the access-mode and model controls sit in the row beneath it. The
+   controls stay live and keep their DSH menus/anchors. */
+body[data-dsh-claude-skin] .an3WzG_composerHero .GRgSLq_card {
+  overflow: visible !important;
+}
+
+body[data-dsh-claude-skin] .an3WzG_composerHero .GRgSLq_modes {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 8px;
+  z-index: 4;
+}
+
+body[data-dsh-claude-skin] .an3WzG_composerHero [data-slot="conversation.input.model"] .dsv-root {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 148px;
+  z-index: 4;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_add:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover) !important;
+}
+
+.claude-code-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.claude-code-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 15px;
+}
+
+.claude-code-search__input::placeholder {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.claude-code-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 20px;
+}
+
+.claude-code-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claude-code-result:hover,
+.claude-code-result:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.06));
+  outline: none;
+}
+
+.claude-code-result__title {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claude-code-result__meta {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claude-code-empty {
+  margin-top: 22px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.claude-code-projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.claude-code-library {
+  margin-top: 8px;
+}
+
+.claude-code-section + .claude-code-section {
+  margin-top: 28px;
+}
+
+.claude-code-section__title {
+  margin: 0 0 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.claude-code-section .claude-code-results {
+  margin-top: 0;
+}
+
+.claude-code-explore {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.claude-code-explore__card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claude-code-explore__card:hover,
+.claude-code-explore__card:focus-visible {
+  border-color: var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  outline: none;
+}
+
+.claude-code-explore__icon {
+  display: inline-flex;
+  flex: none;
+  margin-top: 1px;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.claude-code-explore__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.claude-code-explore__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.claude-code-explore__desc {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.claude-code-project {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claude-code-project:hover,
+.claude-code-project:focus-visible {
+  border-color: var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  outline: none;
+}
+
+.claude-code-project__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.claude-code-project__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.claude-code-project__title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claude-code-project__meta {
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claude-code-project__count {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Claude's new-chat row is a quiet, left-aligned action, not a filled pill. */
+.wtg9ga_newSession {
+  justify-content: flex-start;
+  height: 36px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  font-weight: 500;
+  gap: 8px;
+}
+
+.wtg9ga_newSession:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.wtg9ga_newSessionContent {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.wtg9ga_newSessionShortcut {
+  display: none !important;
+}
+
+body[data-ds-dark-theme] .wnFoaW_selected {
+  background: #404040 !important;
+}
+
+body:not([data-ds-dark-theme]) .wnFoaW_selected {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
