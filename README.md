@@ -4,6 +4,10 @@ Windows-first Claude Code Desktop visual skin for DeepSeek Harness (DSH).
 
 > Work in progress. This repository currently contains the installable theme foundation and the first shell cleanup pass. The custom Claude-style top bar, sidebar content and conversation chrome are still in progress.
 
+## Download
+
+Windows public preview: [v0.1.0 prerelease](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases/tag/v0.1.0). Download `dsh-claude-code-skin-0.1.0.tgz`, extract it, and add the extracted `package` directory as a DSH bundle. The release contains a prebuilt public fallback client that uses system fonts and does not embed proprietary fonts.
+
 ## What is implemented
 
 - DSH bundle scaffold (Host + Client halves), installed and enabled in the desktop profile
