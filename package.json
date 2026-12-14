@@ -2,6 +2,14 @@
   "name": "dsh-claude-code-skin",
   "version": "0.1.0",
   "description": "Claude Code Desktop style appearance for DeepSeek Harness (Windows first).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZZpoi-chino/dsh-claude-code-skin.git"
+  },
+  "homepage": "https://github.com/ZZpoi-chino/dsh-claude-code-skin#readme",
+  "bugs": {
+    "url": "https://github.com/ZZpoi-chino/dsh-claude-code-skin/issues"
+  },
   "type": "module",
   "main": "./index.js",
   "exports": {
