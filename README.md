@@ -1,14 +1,61 @@
-# dsh-claude-code-skin
+# 风味 Claude · Claude Code Desktop skin for DeepSeek Harness
 
-Windows-first Claude Code Desktop visual skin for DeepSeek Harness (DSH).
+**Claude Code Desktop 风格 · DeepSeek Harness 换肤 / DSH 皮肤插件**<br>
+**A community, Windows-first Claude Code Desktop–style skin for DeepSeek Harness (DSH).**
 
-> Work in progress. The theme foundation, Claude-style shell, live home greeting, and the 18×6 programmatic Clawd companion with DSH session-state semantics are implemented. Some conversation surfaces, scene-based greeting variants, and the next public release are still being refined.
+把 DeepSeek Harness 桌面端调成 Claude Code Desktop 的暖灰编辑感：Claude Spark、按星期与时段切换的问候、18×6 可交互 Clawd、Claude 风格思考星标，以及更接近 Claude Code 的侧栏、顶栏、新会话首页和输入区。模型路由、工具、会话与上下文仍由 DSH 负责；这个插件只替换外观、动效与陪伴。
 
-## Download
+A community, Windows-first Claude Code Desktop–style skin for DeepSeek Harness. It keeps DSH's model routes, tools, sessions and data intact while restyling the shell, typography, Claude Spark, time-aware greeting, thinking indicator and the programmatic 18×6 Clawd companion.
 
-See [Releases](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases) for public previews. The previous [v0.1.0 prerelease](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases/tag/v0.1.0) contains the earlier public fallback client; the source tree now also contains the programmatic 18×6 Clawd described below.
+![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.x-191919?style=flat-square)
+![Windows-first](https://img.shields.io/badge/platform-Windows%20first-0078D4?style=flat-square)
+![License](https://img.shields.io/github/license/ZZpoi-chino/dsh-claude-code-skin?style=flat-square)
 
-## What is implemented
+> 独立社区项目，与 Anthropic 无关联。公开构建不包含 Anthropic 专有字体、官方 Clawd 动作帧或提取的官方 Spark 路径；详见 [Distribution](#distribution)。
+
+<p align="center">
+  <img src="docs/assets/hero.png" width="900" alt="风味 Claude: Claude Code Desktop-style new conversation screen for DeepSeek Harness with Claude Spark, time-aware greeting and the 18×6 Clawd companion">
+</p>
+
+*Private development build preview (licensed local fonts and Spark path); public builds use system fonts and the CC0 Spark fallback.*
+
+## 亮点 / Highlights
+
+- **Claude Code Desktop 外观**：暖灰画布、Anthropic 风格排版、Claude Spark、Claude 风格顶栏/侧栏/新会话首页与输入区（私有构建可使用授权的 Anthropic 字体）。
+- **Claude Spark + 时段问候**：周一至周日、上午/下午/晚上/夜猫子问候，支持私有配置名；公共构建自动回退到无名称版本。
+- **18×6 程序化 Clawd**：不依赖官方图片素材，由像素矩阵直接绘制；会到处跑、可拖动、点击跳跃，并跟随 DSH 的真实会话状态（思考、工作、等待、错误、睡眠）。
+- **Claude 式思考星标**：运行中的“思考/等待”状态使用 10 帧星标等待动画替换 DSH 的鲸鱼尾巴图标，保留本地化文字和计时。
+- **保留 DSH**：模型、工具、会话与上下文处理不做替换；插件通过 DSH 的 slot、主题、locale 与 Session projection 机制接入。
+- **可公开构建**：公共包不包含专有字体或官方动作帧，程序化 Clawd 与思考动画都在 MIT 许可下发布。
+
+<p align="center">
+  <img src="docs/assets/claude-thinking.gif" width="64" alt="Claude-style 10-frame thinking star spinner animation">
+</p>
+
+*Claude 风格思考星标：DSH running indicator 使用 10 帧、120 ms/帧的等待动画。*
+
+## 搜索关键词 / Search terms
+
+Claude Code Desktop skin, Claude Code Desktop theme, Claude Code style for DeepSeek Harness, DeepSeek Harness plugin, DeepSeek Harness theme, DSH plugin, DSH plugins, DSH skin, DSH theme, DSH 插件, DSH 皮肤, DSH 换肤, DSH 美化, DSH 主题, Claude Code 桌面版, Claude Code 主题, Claude Code Desktop 风格, Clawd 桌宠, Claude thinking spinner, 风味 Claude.
+
+## 安装 / Install
+
+**Requirements:** Windows 10/11, DSH desktop `0.3.x` (targeted at `0.3.0-rc.2`), and Node.js 20+ when building from source.
+
+### Build from source (latest features)
+
+```bash
+git clone https://github.com/ZZpoi-chino/dsh-claude-code-skin.git
+cd dsh-claude-code-skin
+npm install
+npm run build:public
+```
+
+`npm run build:public` writes `lib/client.js` with public-safe assets (system fonts, the CC0 Spark fallback, the programmatic 18×6 Clawd and the Claude thinking spinner). Then add this folder as a DSH bundle (Plugins → Add plugin, or the bundle-install tool). The Host half registers the `clawdActivity` session projection and needs `zod`, which `npm install` provides.
+
+Packaged previews are on [Releases](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases). The previous [v0.1.0 package](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases/tag/v0.1.0) predates the 18×6 Clawd and thinking-spinner changes; the next packaged release is pending. If you unpack a release manually, run `npm install --omit=dev` in its package folder before enabling it.
+
+## What is implemented / 已实现内容
 
 - DSH bundle scaffold (Host + Client halves), installed and enabled in the desktop profile
 - Claude Code Desktop light/dark palette mapped onto DSH's `--dsw-alias-*` tokens:
@@ -59,6 +106,7 @@ See [Releases](https://github.com/ZZpoi-chino/dsh-claude-code-skin/releases) for
   - hover or keyboard focus shows a localized pointer-transparent tooltip with the current state, active tool, and click instruction; hover moves the sprite from primary to highlight color
   - `prefers-reduced-motion` suppresses auto-roaming and non-essential frame animation; state changes, the tooltip, and click interaction remain available
   - the earlier Clawd's Quest action-frame prototype (Hula, Wave, Desktop, etc.) is retired from the current companion, and its private strips are no longer bundled
+- The running/thinking status uses the Claude-style 10-frame star spinner (`· ✢ ✳ ∗ ✻ ✽ ✻ ∗ ✳ ✢`, 120 ms per frame) in place of DSH's whale-tail icon. The localized label, elapsed-time text and screen-reader status stay intact; `prefers-reduced-motion` falls back to a static star.
 
 ## Development
 
@@ -93,6 +141,7 @@ The source tree has an opt-in development hook: `CLAUDE_SKIN_DIAGNOSTICS=1 node 
 ## References
 
 - [Claude Code](https://claude.com/product/claude-code) — the product and Clawd mascot that this skin follows.
+- [Claude Code terminal configuration](https://code.claude.com/docs/en/terminal-config) — Claude's themeable thinking-indicator colors and terminal presentation.
 - The 18×6 TUI base pose, state timings, and SVG renderer follow the Clawd pixel specification supplied for this project.
 
 ## Distribution
@@ -102,3 +151,9 @@ The source tree has an opt-in development hook: `CLAUDE_SKIN_DIAGNOSTICS=1 node 
 Public repository: <https://github.com/ZZpoi-chino/dsh-claude-code-skin>. The package name is `dsh-claude-code-skin`.
 
 This is an independent community style project. It is not affiliated with, endorsed by, or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic. The public repository does not include Anthropic fonts or proprietary artwork.
+
+## Project status / 项目状态
+
+Windows-first and tested against DSH `0.3.0-rc.2` on the `desktop` profile. The shell, greeting, 18×6 Clawd, DSH-backed companion states and Claude-style thinking spinner are implemented; some secondary conversation surfaces and additional greeting scenes are still being refined. Issues and pull requests are welcome.
+
+如果这个插件让你的 DeepSeek Harness 更像 Claude Code，欢迎点一个 ⭐，让更多人搜索到 **风味 Claude**。
