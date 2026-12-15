@@ -22,6 +22,7 @@ try {
   });
   const client = fs.readFileSync(path.join(out, 'client.js'), 'utf8');
   assert.ok(client.includes('const CLAWD_BASE_MATRIX'), 'public build includes the programmatic Clawd');
+  assert.ok(client.includes('const CLAWD_PRIVATE_STRIPS = null;'), 'public build must not embed private Clawd strips');
   assert.ok(client.includes('claude-running-spinner'), 'public build includes the Claude thinking spinner');
   assert.ok(!client.includes('data:font/woff2;base64'), 'public build must not embed private fonts');
 

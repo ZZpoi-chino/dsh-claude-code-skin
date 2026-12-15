@@ -24,6 +24,42 @@ const privateProfile = !publicBuild && fs.existsSync(privateProfileFile)
   ? readJson(privateProfileFile)
   : {}
 const profileName = typeof privateProfile.name === 'string' ? privateProfile.name.trim() : ''
+
+// Optional private official Clawd sprite strips (local development build only;
+// excluded from --public builds and ignored by Git).
+const privateClawdDir = path.join(root, 'assets', 'private', 'clawd')
+const PRIVATE_CLAWD_MANIFEST = {
+  LAPTOP_IN: { file: 'laptop-in.png', w: 34, h: 23, frames: 13, ax: 0, ay: 7, fps: 12, mirror: true },
+  LAPTOP: { file: 'laptop-loop.png', w: 34, h: 23, frames: 17, ax: 0, ay: 7, fps: 12, mirror: true },
+  LAPTOP_OUT: { file: 'laptop-out.png', w: 34, h: 23, frames: 9, ax: 0, ay: 7, fps: 16, mirror: true },
+  DESKTOP_IN: { file: 'desk-in.png', w: 36, h: 16, frames: 8, ax: 0, ay: 0, fps: 12, mirror: true },
+  DESKTOP: { file: 'desk-loop.png', w: 36, h: 16, frames: 61, ax: 0, ay: 0, fps: 12, mirror: true },
+  DESKTOP_OUT: { file: 'desk-out.png', w: 36, h: 16, frames: 12, ax: 0, ay: 0, fps: 16, mirror: true },
+  HULA: { file: 'hula.png', w: 30, h: 16, frames: 54, ax: 3, ay: 0, fps: 12, mirror: false },
+  IDLE_SWAY: { file: 'idle.png', w: 28, h: 17, frames: 45, ax: 2, ay: 1, fps: 12, mirror: false },
+  IDLE_LOOK: { file: 'look-around.png', w: 24, h: 16, frames: 27, ax: 0, ay: 0, fps: 12, mirror: false },
+  WAVE: { file: 'wave.png', w: 24, h: 21, frames: 14, ax: 0, ay: 5, fps: 12, mirror: false },
+  INTERACT_JUMP: { file: 'hop.png', w: 24, h: 30, frames: 18, ax: 0, ay: 14, fps: 14, mirror: false },
+}
+let privateClawdStrips = null
+if (!publicBuild && fs.existsSync(privateClawdDir)) {
+  const loaded = {}
+  for (const [clip, meta] of Object.entries(PRIVATE_CLAWD_MANIFEST)) {
+    const filePath = path.join(privateClawdDir, meta.file)
+    if (!fs.existsSync(filePath)) continue
+    loaded[clip] = {
+      w: meta.w,
+      h: meta.h,
+      frames: meta.frames,
+      ax: meta.ax,
+      ay: meta.ay,
+      fps: meta.fps,
+      mirror: meta.mirror,
+      url: `data:image/png;base64,${fs.readFileSync(filePath).toString('base64')}`,
+    }
+  }
+  if (Object.keys(loaded).length > 0) privateClawdStrips = loaded
+}
 if (!publicBuild && !fs.existsSync(privateSparkFile)) {
   console.warn('Claude Spark: assets/private/claude-spark.json is missing; using the public fallback mark.')
 }
@@ -105,10 +141,14 @@ const client = clientSource
   .replace('__TOKEN_OVERRIDES__', JSON.stringify(tokens))
   .replace('__CLAUDE_SPARK__', JSON.stringify(spark))
   .replace('__CLAUDE_PROFILE_NAME__', JSON.stringify(profileName))
+  .replace('__CLAWD_PRIVATE_STRIPS__', JSON.stringify(privateClawdStrips))
   .replace('__DEV_DIAGNOSTICS__', process.env.CLAUDE_SKIN_DIAGNOSTICS === '1' ? 'true' : 'false')
 
 fs.mkdirSync(outDir, { recursive: true })
 fs.writeFileSync(path.join(outDir, 'client.js'), client)
 const fontNote = publicBuild ? 'public fallback, no private fonts' : `${fontFaces.length} font faces`
 const logoNote = usingPrivateSpark ? 'private Claude Spark logo' : 'CC0 Simple Icons fallback logo'
-console.log(`built ${path.relative(root, path.join(outDir, 'client.js'))} (${Buffer.byteLength(client)} bytes, ${fontNote}; ${logoNote}; programmatic 48x36 fine-pixel Clawd)`)
+const clawdNote = privateClawdStrips
+  ? `private 1:1 Clawd strips (${Object.keys(privateClawdStrips).length} clips) + programmatic 48x36 engine`
+  : 'programmatic 48x36 fine-pixel Clawd'
+console.log(`built ${path.relative(root, path.join(outDir, 'client.js'))} (${Buffer.byteLength(client)} bytes, ${fontNote}; ${logoNote}; ${clawdNote})`)

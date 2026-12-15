@@ -1468,6 +1468,15 @@ body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-clawd {
   pointer-events: none;
 }
 
+.claude-code-clawd__sprite {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
 .claude-code-clawd__hint {
   position: absolute;
   top: 0;

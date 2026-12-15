@@ -37,6 +37,9 @@ return {
   classifyClawdDrop,
   generateClawdFrame,
   clawdMotionFor,
+  createClawdAnim,
+  stepClawdAnim,
+  computeStripBox,
 };`)();
 
 const validCodes = new Set(['.', ...Object.keys(helpers.CLAWD_PALETTE)]);
@@ -112,7 +115,7 @@ for (let tick = 0; tick < helpers.CLAWD_LAPTOP_LOOP_FRAMES.length; tick += 1) {
   checkShape(frame);
   const bodyBox = bboxOfCode(frame, c => c === 'C' || c === 'S' || c === 'E');
   const laptopBox = bboxOfCode(frame, c => c === 'L');
-  assert.ok(bodyBox.minX >= 12 && bodyBox.maxX <= 37, `Clawd body stays anchored at top-right station (tick ${tick})`);
+  assert.ok(bodyBox.minX >= 11 && bodyBox.maxX <= 37, `Clawd body stays anchored at top-right station (tick ${tick})`);
   assert.equal(bodyBox.maxY, 35, 'Clawd feet stay grounded on row 35');
   assert.ok(laptopBox, 'minimalist line-art laptop rendered');
   assert.ok(laptopBox.minX >= 4 && laptopBox.maxX <= 15, `laptop sits to Clawd's LEFT on composer interior, got ${laptopBox.minX}..${laptopBox.maxX}`);
@@ -158,4 +161,44 @@ const handCols = helpers.CLAWD_PARACHUTE_BODY_FRAMES[0][19]
 assert.deepEqual(cordCols, [18, 19, 20, 21, 30, 31, 32, 33]);
 assert.deepEqual(handCols, cordCols, 'parachute cords meet raised hands pixel-for-pixel');
 
-console.log('Clawd 1:1 48x36 fine-pixel anchor & laptop choreography: OK');
+// 8. Deterministic 60fps animation timeline verification (regression guard against timer-clear freeze!)
+const mockStrips = {
+  LAPTOP_IN: { w: 34, h: 23, frames: 13, ax: 0, ay: 7, fps: 12, mirror: true, url: 'data:image/png;base64,x' },
+  LAPTOP: { w: 34, h: 23, frames: 17, ax: 0, ay: 7, fps: 12, mirror: true, url: 'data:image/png;base64,x' },
+  LAPTOP_OUT: { w: 34, h: 23, frames: 9, ax: 0, ay: 7, fps: 16, mirror: true, url: 'data:image/png;base64,x' },
+  DESKTOP_IN: { w: 36, h: 16, frames: 8, ax: 0, ay: 0, fps: 12, mirror: true, url: 'data:image/png;base64,x' },
+  DESKTOP: { w: 36, h: 16, frames: 61, ax: 0, ay: 0, fps: 12, mirror: true, url: 'data:image/png;base64,x' },
+};
+for (const [mode, strips] of [['public-svg', null], ['private-strips', mockStrips]]) {
+  const anim = helpers.createClawdAnim();
+  const seenClips = new Set();
+  const loopFrames = new Set();
+  for (let i = 0; i < 180; i += 1) {
+    helpers.stepClawdAnim(anim, 'LAPTOP', 1 / 60, strips);
+    seenClips.add(anim.clip);
+    if (anim.clip === 'LAPTOP') loopFrames.add(anim.frame);
+  }
+  assert.ok(seenClips.has('LAPTOP_IN'), `${mode}: enters LAPTOP_IN`);
+  assert.ok(seenClips.has('LAPTOP'), `${mode}: advances automatically from LAPTOP_IN into LAPTOP loop`);
+  assert.ok(loopFrames.size >= 8, `${mode}: LAPTOP loop animates smoothly across frames (saw ${loopFrames.size})`);
+
+  // Transition LAPTOP -> DESKTOP must play LAPTOP_OUT -> DESKTOP_IN -> DESKTOP
+  const order = [];
+  for (let i = 0; i < 180; i += 1) {
+    helpers.stepClawdAnim(anim, 'DESKTOP', 1 / 60, strips);
+    if (order[order.length - 1] !== anim.clip) order.push(anim.clip);
+  }
+  assert.deepEqual(order, ['LAPTOP_OUT', 'DESKTOP_IN', 'DESKTOP'], `${mode}: clean exit-to-entry transition`);
+
+  // High-priority interrupt (DRAGGING / PARACHUTE) must take over immediately without waiting for OUT
+  helpers.stepClawdAnim(anim, 'DRAGGING', 1 / 60, strips);
+  assert.equal(anim.clip, 'DRAGGING', `${mode}: drag interrupts immediately`);
+  helpers.stepClawdAnim(anim, 'PARACHUTE', 1 / 60, strips);
+  assert.equal(anim.clip, 'PARACHUTE', `${mode}: parachute interrupts immediately`);
+}
+
+// Verify private mirrored strip anchor math aligns exactly with standing right edge (76px) & floor (72px)
+assert.deepEqual(helpers.computeStripBox(mockStrips.LAPTOP), { left: 8, top: 26, width: 68, height: 46 });
+assert.deepEqual(helpers.computeStripBox(mockStrips.DESKTOP), { left: 4, top: 40, width: 72, height: 32 });
+
+console.log('Clawd 1:1 48x36 fine-pixel anchor, timeline & laptop choreography: OK');

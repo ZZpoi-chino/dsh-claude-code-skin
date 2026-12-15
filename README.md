@@ -103,7 +103,7 @@ Packaged previews are on [Releases](https://github.com/ZZpoi-chino/dsh-claude-co
   - the Host half folds DSH's own session log into a `clawdActivity` session projection; the Client combines that with DSH's running and pending-interaction status (`THINKING` pixel thought bubbles, `WORKING` left-facing laptop coding, `WAITING` wave, `ERROR` `× ×` dizzy eyes + `!` shake, `ASLEEP` crouched slumber with rising pixel `Z z .` after 120s idle)
   - hover or keyboard focus shows a localized pointer-transparent tooltip centered above Clawd's anchored body with the current state, active tool, and interaction hint
   - `prefers-reduced-motion` suppresses idle micro-emotes, physics drops, and non-essential frame animation while keeping state updates, tooltips, and click/double-click interactions available
-  - legacy private Clawd image strips are retired and never read or bundled
+  - deterministic single-timeline `requestAnimationFrame` state machine (12 fps / 16 fps) with zero timer races; local private builds optionally layer in `assets/private/clawd/` official lossless strips aligned to the exact same `48×32px` anchor box, while public builds (`npm run build:public`) set `CLAWD_PRIVATE_STRIPS = null` and render exclusively with the MIT programmatic `48×36` multi-frame SVG engine
 - The running/thinking status uses the Claude-style 10-frame star spinner (`· ✢ ✳ ∗ ✻ ✽ ✻ ∗ ✳ ✢`, 120 ms per frame) in place of DSH's whale-tail icon. The localized label, elapsed-time text and screen-reader status stay intact; `prefers-reduced-motion` falls back to a static star.
 
 ## Development
@@ -120,7 +120,7 @@ Optional private-only inputs, all ignored by Git:
 
 - `assets/private/claude-spark.json` — the exact Claude Spark path in the local app's `viewBox`/`path` form
 - `assets/private/profile.json` — `{ "name": "Your display name" }` for the hero greeting
-The earlier prototype's Clawd action strips may remain in `assets/private/clawd/`, but they are ignored by Git and are no longer read by `build.mjs` or bundled. Without these optional inputs the build still succeeds: it uses the public logo fallback, omits the embedded name, and renders the same programmatic Clawd.
+- `assets/private/clawd/*.png` — optional local-only lossless Clawd action strips (`laptop-in/loop/out`, `desk-in/loop/out`, `hula`, `idle`, `look-around`, `wave`, `hop`), ignored by Git and strictly excluded (`null`) in `--public` builds. Without these optional inputs the build still succeeds: it uses the public logo fallback, omits the embedded name, and renders the full multi-frame programmatic 48×36 Clawd engine.
 
 The current build is Windows-first and targets DSH `0.3.0-rc.2` on the `desktop` profile.
 

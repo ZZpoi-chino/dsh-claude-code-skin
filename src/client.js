@@ -8,6 +8,7 @@ window.__ModuleLoader__.load({
     const DEV_DIAGNOSTICS = __DEV_DIAGNOSTICS__;
     const CLAUDE_SPARK = __CLAUDE_SPARK__;
     const PROFILE_NAME = __CLAUDE_PROFILE_NAME__;
+    const CLAWD_PRIVATE_STRIPS = __CLAWD_PRIVATE_STRIPS__;
     const SKIN_NS = 'claude-code-skin';
     const SKIN_LOCALE = {
       zh: {
@@ -390,7 +391,7 @@ window.__ModuleLoader__.load({
     const CLAWD_SLEEP_MS = 120000;
     const CLAWD_INTERACT_MS = 520;
     const CLAWD_ERROR_MS = 1600;
-    const CLAWD_DBLCLICK_MS = 280;
+    const CLAWD_DBLCLICK_MS = 420;
     const CLAWD_PARACHUTE_HEIGHT = 80;
     const CLAWD_PARACHUTE_SPEED = 76;
     const CLAWD_ACTIONS = ['LAPTOP', 'DESKTOP', 'THINKING_POSE', 'MUSIC', 'HAPPY', 'HULA', 'WAVE'];
@@ -688,7 +689,7 @@ window.__ModuleLoader__.load({
     ];
 
     const CLAWD_LAPTOP_LOOP_FRAMES = [
-      // Loop 0: paws poised, laptop crisp 45-deg screen + flat base
+      // Loop 0: paws poised high, crisp 45-deg minimalist line-art laptop on left composer edge
       buildClawdFrame([
         '......SSSSCCCCCCCCCCCC............',
         '......SSSSCCCCCCCCCCCC............',
@@ -705,24 +706,24 @@ window.__ModuleLoader__.load({
         '.....SSS.CCC...CCC.CCC.LLLLLL.....',
         '.....SS..CC....CC..CC.............',
       ], { mirror: true }),
-      // Loop 1: strike keys! Paws dip with shadow, laptop base presses flush to composer
+      // Loop 1: front paw strikes down hard! Body leans forward 1 sub-pixel, laptop presses flush
       buildClawdFrame([
-        '......SSSSCCCCCCCCCCCC............',
-        '......SSSSCCCCCCCCCCCC............',
-        '......SSSSCCCCCCCCCCCC............',
-        '......SSSSCCEECCCCCCEE............',
-        '......SSSSCCEECCCCCCEE............',
-        '......SSSSCCCCCCCCCCCCCCC.........',
-        '......SSSSCCCCCCCCCCCCCCC.........',
-        '......SSSSCCCCCCCCCCCCCCC.........',
-        '......SSSSCCCCCCCCCCCCCCC.......L.',
-        '......SSSSCCCCCCCCCCCC.........LL.',
-        '......SSSSCCCCCCCCCCCCSSSS....LL..',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCCCCCCCCCCCCCC........',
+        '.......SSSSCCCCCCCCCCCCCCC........',
+        '.......SSSSCCCCCCCCCCCCCCC........',
+        '.......SSSSCCCCCCCCCCCCCCC......L.',
+        '.......SSSSCCCCCCCCCCCC........LL.',
+        '.......SSSSCCCCCCCCCCCCSSSS...LL..',
         '......SS..CC....CC..CCSSSS...LL...',
         '.....SSS.CCC...CCC.CCCSSSS..LL....',
         '.....SS..CC....CC..CC..LLLLLL.....',
       ], { mirror: true }),
-      // Loop 2: rapid alternating paw tap
+      // Loop 2: left paw rebounds up, right paw taps forward
       buildClawdFrame([
         '......SSSSCCCCCCCCCCCC............',
         '......SSSSCCCCCCCCCCCC............',
@@ -739,7 +740,24 @@ window.__ModuleLoader__.load({
         '.....SSS.CCC...CCC.CCC..LLLLLL....',
         '.....SS..CC....CC..CC.............',
       ], { mirror: true }),
-      // Loop 3: second keystroke press
+      // Loop 3: rapid double-tap press, body dips slightly into focus
+      buildClawdFrame([
+        '..................................',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCCSSSS.....L.',
+        '.......SSSSCCCCCCCCCCCCSSSS....LL.',
+        '.......SSSSCCCCCCCCCCCCCCCC...LL..',
+        '.......SSSSCCCCCCCCCCCCCCCC..LL...',
+        '......SS..CC....CC..CC..CC..LL....',
+        '.....SSS.CCC...CCC.CCC..LLLLLL....',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+      // Loop 4: paws lift briefly as Clawd reads the screen
       buildClawdFrame([
         '......SSSSCCCCCCCCCCCC............',
         '......SSSSCCCCCCCCCCCC............',
@@ -747,13 +765,64 @@ window.__ModuleLoader__.load({
         '......SSSSCCEECCCCCCEE............',
         '......SSSSCCEECCCCCCEE............',
         '......SSSSCCCCCCCCCCCC............',
-        '......SSSSCCCCCCCCCCCCSSSS........',
-        '......SSSSCCCCCCCCCCCCSSSS......L.',
-        '......SSSSCCCCCCCCCCCCCCCC.....LL.',
-        '......SSSSCCCCCCCCCCCCCCCC....LL..',
-        '......SSSSCCCCCCCCCCCCCCCC...LL...',
+        '......SSSSCCCCCCCCCCCCCC..........',
+        '......SSSSCCCCCCCCCCCCCC........L.',
+        '......SSSSCCCCCCCCCCCCCCC......LL.',
+        '......SSSSCCCCCCCCCCCCCCC.....LL..',
+        '......SSSSCCCCCCCCCCCCSS.....LL...',
+        '......SS..CC....CC..CC......LL....',
+        '.....SSS.CCC...CCC.CCC.LLLLLL.....',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+      // Loop 5: fast paw flurries — upper paw extends toward screen
+      buildClawdFrame([
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCCCCCCCCCCCCCCC.......',
+        '.......SSSSCCCCCCCCCCCCCCCC.......',
+        '.......SSSSCCCCCCCCCCCCCSS......L.',
+        '.......SSSSCCCCCCCCCCCC........LL.',
+        '.......SSSSCCCCCCCCCCCCCCC....LL..',
+        '.......SSSSCCCCCCCCCCCCCCC...LL...',
         '......SS..CC....CC..CC..CC..LL....',
-        '.....SSS.CCC...CCC.CCC..LLLLLL....',
+        '.....SSS.CCC...CCC.CCC.LLLLLL.....',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+      // Loop 6: heavy Enter-key slam! Laptop base hits row 35
+      buildClawdFrame([
+        '..................................',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCCCCCCCCCCC...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCEECCCCCCEE...........',
+        '.......SSSSCCCCCCCCCCCCCCC........',
+        '.......SSSSCCCCCCCCCCCCCCC........',
+        '.......SSSSCCCCCCCCCCCCCCC......L.',
+        '.......SSSSCCCCCCCCCCCC........LL.',
+        '.......SSSSCCCCCCCCCCCCSSSS...LL..',
+        '......SS..CC....CC..CCSSSS...LL...',
+        '.....SSS.CCC...CCC.CCCSSSS..LL....',
+        '.....SS..CC....CC..CC..LLLLLL.....',
+      ], { mirror: true }),
+      // Loop 7: light rebound back to poised stance
+      buildClawdFrame([
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCCCSS.........',
+        '......SSSSCCCCCCCCCCCCCSS.......L.',
+        '......SSSSCCCCCCCCCCCCCCC......LL.',
+        '......SSSSCCCCCCCCCCCCCCC.....LL..',
+        '......SSSSCCCCCCCCCCCCSS.....LL...',
+        '......SS..CC....CC..CC......LL....',
+        '.....SSS.CCC...CCC.CCC.LLLLLL.....',
         '.....SS..CC....CC..CC.............',
       ], { mirror: true }),
     ];
@@ -796,6 +865,26 @@ window.__ModuleLoader__.load({
     ];
 
     // Retro teal CRT Desktop (mirrored to face LEFT so monitor sits cleanly on the composer)
+    const CLAWD_DESKTOP_IN_FRAMES = [
+      CLAWD_SQUASH_MATRIX,
+      buildClawdFrame([
+        '....SSSCCCCCCCCCCCCCC...............',
+        '....SSSCCCCCCCCCCCCCC...............',
+        '....SSSCCEECCCCCCCCEE...............',
+        '....SSSCCEECCCCCCCCEE......MMMMMM...',
+        '....SSSCCCCCCCCCCCCCC.....MDDDDDDM..',
+        '....SSSCCCCCCCCCCCCCC.....MDDDDDDM..',
+        '....SSSCCCCCCCCCCCCCC.....MDDDDDDM..',
+        '....SSSCCCCCCCCCCCCCC.....MMMMMMTT..',
+        '....SSSCCCCCCCCCCCCCC......TTTTTT...',
+        '....SSSCCCCCCCCCCCCCC...............',
+        '....SSSCCCCCCCCCCCCCC...............',
+        '....SS..CC....CC..CC................',
+        '....SS..CC....CC..CC................',
+        '....SS..CC....CC..CC................',
+        '....SS..CC....CC..CC................',
+      ], { mirror: true }),
+    ];
     const CLAWD_DESKTOP_FRAMES = [
       buildClawdFrame([
         '.....SSSCCCCCCCCCCCCC...............',
@@ -831,6 +920,44 @@ window.__ModuleLoader__.load({
         '....SSS.CCC...CCC.CCCCCMTMTTMTTTTTTT',
         '....SS..CC....CC..CCMTMTMTTTMTTTTTTT',
       ], { mirror: true }),
+      buildClawdFrame([
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCEECCCCCCCCE...............',
+        '.....SSSCCEECCCCCCCCE.....MMMMMMTT..',
+        '.....SSSCCCCCCCCCCCCC....MDDDDDDMTTT.',
+        '.....SSSCCCCCCCCCCCCCSSS.MDGGDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSS.MDGGGGDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSSMDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCSSSSSMDGDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MMMMMMTTTTT.',
+        '.....SSSCCCCCCCCCCCCCC...TTTTTDDDD..',
+        '.....SS..CC....CCCSCCCCMMMMMMTTTTTTT',
+        '....SSS.CCC...CCC.CSSCCMTMTTMTTTTTTT',
+        '....SS..CC....CC..CCMTMTMTTTMTTTTTTT',
+      ], { mirror: true }),
+      buildClawdFrame([
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCEECCCCCCCCE...............',
+        '.....SSSCCEECCCCCCCCE.....MMMMMMTT..',
+        '.....SSSCCCCCCCCCCCCC....MDGDDDDMTTT.',
+        '.....SSSCCCCCCCCCCCCCSSS.MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSS.MDGGGDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSSMDGDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCSSSSSMDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MMMMMMTTTTT.',
+        '.....SSSCCCCCCCCCCCCCC...TTTTTDDDD..',
+        '.....SS..CC....CCCCCCCCMMMMMMTTTTTTT',
+        '....SSS.CCC...CCC.CCCCCMTMTTMTTTTTTT',
+        '....SS..CC....CC..CCMTMTMTTTMTTTTTTT',
+      ], { mirror: true }),
+    ];
+    const CLAWD_DESKTOP_OUT_FRAMES = [
+      CLAWD_DESKTOP_IN_FRAMES[1],
+      CLAWD_SQUASH_MATRIX,
     ];
 
     // Authentic Thinking bubble pose: head tilt + floating pixel thought bubbles (· -> o -> O)
@@ -1375,7 +1502,9 @@ window.__ModuleLoader__.load({
       LAPTOP_IN: 'clawd.state.laptop',
       LAPTOP: 'clawd.state.laptop',
       LAPTOP_OUT: 'clawd.state.laptop',
+      DESKTOP_IN: 'clawd.state.desktop',
       DESKTOP: 'clawd.state.desktop',
+      DESKTOP_OUT: 'clawd.state.desktop',
       MUSIC: 'clawd.state.music',
       HAPPY: 'clawd.state.happy',
       HULA: 'clawd.state.hula',
@@ -1463,6 +1592,10 @@ window.__ModuleLoader__.load({
         source = CLAWD_LAPTOP_OUT_FRAMES[Math.min(CLAWD_LAPTOP_OUT_FRAMES.length - 1, idx)];
       } else if (state === 'LAPTOP' || state === 'WORKING') {
         source = CLAWD_LAPTOP_LOOP_FRAMES[idx % CLAWD_LAPTOP_LOOP_FRAMES.length];
+      } else if (state === 'DESKTOP_IN') {
+        source = CLAWD_DESKTOP_IN_FRAMES[Math.min(CLAWD_DESKTOP_IN_FRAMES.length - 1, idx)];
+      } else if (state === 'DESKTOP_OUT') {
+        source = CLAWD_DESKTOP_OUT_FRAMES[Math.min(CLAWD_DESKTOP_OUT_FRAMES.length - 1, idx)];
       } else if (state === 'DESKTOP') {
         source = CLAWD_DESKTOP_FRAMES[idx % CLAWD_DESKTOP_FRAMES.length];
       } else if (state === 'THINKING' || state === 'THINKING_POSE') {
@@ -1488,9 +1621,144 @@ window.__ModuleLoader__.load({
       return frame;
     }
 
+    // Deterministic single-timeline animation state machine (mirrors official Claude
+    // 12fps/16fps clip choreography with zero setTimeout races).
+    const CLAWD_INTERRUPT_CLIPS = new Set([
+      'PARACHUTE', 'DRAGGING', 'FALLING', 'ERROR', 'POKE_LEFT', 'POKE_RIGHT', 'INTERACT_JUMP',
+    ]);
+    const CLAWD_ONE_SHOT_CLIPS = new Set([
+      'LAPTOP_IN', 'LAPTOP_OUT', 'DESKTOP_IN', 'DESKTOP_OUT',
+      'POKE_LEFT', 'POKE_RIGHT', 'INTERACT_JUMP', 'IDLE_LOOK', 'IDLE_SWAY', 'IDLE_WAVE',
+    ]);
+    const CLAWD_SVG_CLIP_META = {
+      IDLE: { frames: 1, fps: 0 },
+      IDLE_LOOK: { frames: CLAWD_IDLE_LOOK_FRAMES.length, fps: 8 },
+      IDLE_SWAY: { frames: CLAWD_IDLE_SWAY_FRAMES.length, fps: 8 },
+      IDLE_WAVE: { frames: 6, fps: 8 },
+      LAPTOP_IN: { frames: CLAWD_LAPTOP_IN_FRAMES.length, fps: 12 },
+      LAPTOP: { frames: CLAWD_LAPTOP_LOOP_FRAMES.length, fps: 12 },
+      LAPTOP_OUT: { frames: CLAWD_LAPTOP_OUT_FRAMES.length, fps: 16 },
+      DESKTOP_IN: { frames: CLAWD_DESKTOP_IN_FRAMES.length, fps: 10 },
+      DESKTOP: { frames: CLAWD_DESKTOP_FRAMES.length, fps: 6 },
+      DESKTOP_OUT: { frames: CLAWD_DESKTOP_OUT_FRAMES.length, fps: 12 },
+      THINKING: { frames: CLAWD_THINKING_BUBBLE_FRAMES.length, fps: 4 },
+      THINKING_POSE: { frames: CLAWD_THINKING_BUBBLE_FRAMES.length, fps: 4 },
+      MUSIC: { frames: CLAWD_MUSIC_FRAMES.length, fps: 5 },
+      HAPPY: { frames: CLAWD_HAPPY_FRAMES.length, fps: 5 },
+      HULA: { frames: CLAWD_HULA_FRAMES.length, fps: 6 },
+      WAVE: { frames: CLAWD_WAVE_FRAMES.length, fps: 6 },
+      POKE_LEFT: { frames: 4, fps: 10 },
+      POKE_RIGHT: { frames: 4, fps: 10 },
+      INTERACT_JUMP: { frames: 4, fps: 10 },
+      DRAGGING: { frames: CLAWD_DRAG_FRAMES.length, fps: 9 },
+      FALLING: { frames: CLAWD_DRAG_FRAMES.length, fps: 9 },
+      PARACHUTE: { frames: CLAWD_PARACHUTE_BODY_FRAMES.length, fps: 5 },
+      ERROR: { frames: CLAWD_ERROR_FRAMES.length, fps: 12 },
+      ASLEEP: { frames: CLAWD_ASLEEP_FRAMES.length, fps: 2 },
+    };
+
+    function resolveClawdStrip(clip, strips) {
+      if (!strips) return null;
+      const key = clip === 'IDLE_WAVE' || clip === 'WAITING' ? 'WAVE' : clip;
+      return strips[key] || null;
+    }
+
+    function getClawdClipMeta(clip, strips) {
+      const strip = resolveClawdStrip(clip, strips);
+      if (strip) return { frames: strip.frames, fps: strip.fps };
+      return CLAWD_SVG_CLIP_META[clip] || { frames: 1, fps: 0 };
+    }
+
+    function createClawdAnim() {
+      return { clip: 'IDLE', frame: 0, acc: 0, pending: null, oneShotDone: false };
+    }
+
+    function normalizeClawdTarget(target) {
+      if (target === 'WORKING') return 'LAPTOP';
+      if (target === 'WAITING') return 'WAVE';
+      return target || 'IDLE';
+    }
+
+    function stepClawdAnim(anim, target, dtSec, strips) {
+      const norm = normalizeClawdTarget(target);
+      const startClip = (nextClip, pending = null) => {
+        anim.clip = nextClip;
+        anim.frame = 0;
+        anim.acc = 0;
+        anim.pending = pending;
+        anim.oneShotDone = false;
+      };
+
+      if (CLAWD_INTERRUPT_CLIPS.has(norm)) {
+        if (anim.clip !== norm) startClip(norm);
+      } else if (anim.clip === 'LAPTOP_OUT' || anim.clip === 'DESKTOP_OUT') {
+        anim.pending = norm;
+      } else if (anim.clip === 'LAPTOP' || anim.clip === 'LAPTOP_IN') {
+        if (norm !== 'LAPTOP') startClip('LAPTOP_OUT', norm);
+      } else if (anim.clip === 'DESKTOP' || anim.clip === 'DESKTOP_IN') {
+        if (norm !== 'DESKTOP') startClip('DESKTOP_OUT', norm);
+      } else if (norm === 'LAPTOP') {
+        startClip('LAPTOP_IN');
+      } else if (norm === 'DESKTOP') {
+        startClip('DESKTOP_IN');
+      } else if (anim.clip !== norm) {
+        startClip(norm);
+      }
+
+      const meta = getClawdClipMeta(anim.clip, strips);
+      if (meta.frames <= 1 || meta.fps <= 0) {
+        anim.frame = 0;
+        return anim;
+      }
+      const stepDur = 1 / meta.fps;
+      anim.acc += Math.max(0, dtSec);
+      let guard = 0;
+      while (anim.acc >= stepDur && guard < 12) {
+        guard += 1;
+        anim.acc -= stepDur;
+        if (anim.frame + 1 < meta.frames) {
+          anim.frame += 1;
+        } else if (anim.clip === 'LAPTOP_IN') {
+          anim.clip = 'LAPTOP';
+          anim.frame = 0;
+          break;
+        } else if (anim.clip === 'DESKTOP_IN') {
+          anim.clip = 'DESKTOP';
+          anim.frame = 0;
+          break;
+        } else if (anim.clip === 'LAPTOP_OUT' || anim.clip === 'DESKTOP_OUT') {
+          const next = anim.pending || 'IDLE';
+          anim.pending = null;
+          anim.clip = next === 'LAPTOP' ? 'LAPTOP_IN' : next === 'DESKTOP' ? 'DESKTOP_IN' : next;
+          anim.frame = 0;
+          anim.oneShotDone = false;
+          break;
+        } else if (CLAWD_ONE_SHOT_CLIPS.has(anim.clip)) {
+          anim.oneShotDone = true;
+          anim.frame = meta.frames - 1;
+          anim.acc = 0;
+          break;
+        } else {
+          anim.frame = 0;
+        }
+      }
+      return anim;
+    }
+
+    function computeStripBox(strip) {
+      const w = strip.w * CLAWD_PIXEL;
+      const h = strip.h * CLAWD_PIXEL;
+      const left = strip.mirror
+        ? (CLAWD_ANCHOR_X + CLAWD_BODY_COLS + strip.ax - strip.w) * CLAWD_PIXEL
+        : (CLAWD_ANCHOR_X - strip.ax) * CLAWD_PIXEL;
+      const top = (CLAWD_ANCHOR_Y - strip.ay) * CLAWD_PIXEL;
+      return { left, top, width: w, height: h };
+    }
+
     function ClawdCompanion({ t, useSessions, useSessionStatus }) {
       const petRef = React.useRef(null);
       const hintRef = React.useRef(null);
+      const spriteRef = React.useRef(null);
       const reducedMotion = useClawdReducedMotion();
       const reducedMotionRef = React.useRef(reducedMotion);
       reducedMotionRef.current = reducedMotion;
@@ -1498,18 +1766,18 @@ window.__ModuleLoader__.load({
       const readStatus = typeof useSessionStatus === 'function' ? useSessionStatus : useClawdSessionFallback;
       const sessionList = readSessions(CLAWD_SELECT_SESSIONS);
       const statusMap = readStatus(CLAWD_SELECT_STATUS);
-      const [frameNow, setFrameNow] = React.useState(() => performance.now());
-      const [blinking, setBlinking] = React.useState(false);
       const [asleep, setAsleep] = React.useState(false);
       const [reaction, setReaction] = React.useState(null); // { kind, at }
       const [idleEmote, setIdleEmote] = React.useState(null); // 'IDLE_LOOK' | 'IDLE_SWAY' | 'IDLE_WAVE'
-      const [laptopPhase, setLaptopPhase] = React.useState('none'); // 'none' | 'in' | 'loop' | 'out'
       const [errorFlash, setErrorFlash] = React.useState(null);
       const [pinnedAction, setPinnedAction] = React.useState(null);
       const [physicsMode, setPhysicsMode] = React.useState('perched');
+      const [renderView, setRenderView] = React.useState(() => ({
+        clip: 'IDLE', frame: 0, blink: false, shake: 0,
+      }));
       const lastErrorRef = React.useRef({ sessionId: null, loaded: false, seq: 0 });
-      const animationStartRef = React.useRef(performance.now());
-      const previousStateRef = React.useRef('');
+      const animRef = React.useRef(null);
+      if (!animRef.current) animRef.current = createClawdAnim();
 
       const view = React.useMemo(() => {
         const byId = sessionList?.byId;
@@ -1581,6 +1849,7 @@ window.__ModuleLoader__.load({
       }, [errorFlash]);
 
       const triggerPoke = React.useCallback((kind = 'INTERACT_JUMP') => {
+        setIdleEmote(null);
         setReaction({ kind, at: performance.now() });
       }, []);
 
@@ -1594,42 +1863,34 @@ window.__ModuleLoader__.load({
         setPinnedAction(current => nextClawdAction(current));
       }, []);
 
-      React.useEffect(() => {
-        if (!reaction) return undefined;
-        const timer = setTimeout(() => setReaction(null), CLAWD_INTERACT_MS);
-        return () => clearTimeout(timer);
-      }, [reaction]);
-
-      // Smooth 1:1 Laptop pull-out ('in') and pack-away ('out') transition choreography
-      const wantsLaptop = physicsMode === 'perched'
-        && !reaction
-        && !errorFlash
-        && !waiting
-        && (pinnedAction === 'LAPTOP' || (!pinnedAction && phase === 'working'));
-
-      React.useEffect(() => {
-        if (reducedMotion) {
-          setLaptopPhase(wantsLaptop ? 'loop' : 'none');
-          return undefined;
+      const clearOneShot = React.useCallback((finishedClip) => {
+        if (finishedClip === 'POKE_LEFT' || finishedClip === 'POKE_RIGHT' || finishedClip === 'INTERACT_JUMP') {
+          setReaction(null);
+        } else if (finishedClip === 'IDLE_LOOK' || finishedClip === 'IDLE_SWAY' || finishedClip === 'IDLE_WAVE') {
+          setIdleEmote(null);
         }
-        if (wantsLaptop) {
-          if (laptopPhase === 'none' || laptopPhase === 'out') {
-            setLaptopPhase('in');
-            const timer = setTimeout(() => setLaptopPhase('loop'), CLAWD_LAPTOP_IN_FRAMES.length * 85);
-            return () => clearTimeout(timer);
-          }
-          return undefined;
-        }
-        if (laptopPhase === 'in' || laptopPhase === 'loop') {
-          setLaptopPhase('out');
-          const timer = setTimeout(() => setLaptopPhase('none'), CLAWD_LAPTOP_OUT_FRAMES.length * 85);
-          return () => clearTimeout(timer);
-        }
-        return undefined;
-      }, [wantsLaptop, laptopPhase, reducedMotion]);
+      }, []);
 
-      // Subtle in-place idle emotes (look around / gentle sway / wave) while anchored on the composer
-      const canIdleEmote = physicsMode === 'perched'
+      // Desired target state (drives the single rAF animation state machine)
+      let desiredTarget = 'IDLE';
+      if (physicsMode === 'parachuting') desiredTarget = 'PARACHUTE';
+      else if (physicsMode === 'dragging') desiredTarget = 'DRAGGING';
+      else if (physicsMode === 'falling') desiredTarget = 'FALLING';
+      else if (reaction) desiredTarget = reaction.kind;
+      else if (errorFlash) desiredTarget = 'ERROR';
+      else if (waiting) desiredTarget = 'WAITING';
+      else if (pinnedAction) desiredTarget = pinnedAction;
+      else if (phase === 'working') desiredTarget = 'WORKING';
+      else if (phase === 'thinking' || running) desiredTarget = 'THINKING';
+      else if (asleep) desiredTarget = 'ASLEEP';
+      else if (idleEmote) desiredTarget = idleEmote;
+
+      const desiredRef = React.useRef(desiredTarget);
+      desiredRef.current = desiredTarget;
+      const pinnedRef = React.useRef(pinnedAction);
+      pinnedRef.current = pinnedAction;
+      const canIdleEmoteRef = React.useRef(false);
+      canIdleEmoteRef.current = physicsMode === 'perched'
         && !reducedMotion
         && !reaction
         && !errorFlash
@@ -1637,132 +1898,30 @@ window.__ModuleLoader__.load({
         && !pinnedAction
         && phase === 'idle'
         && !running
-        && !asleep
-        && laptopPhase === 'none';
+        && !asleep;
 
-      React.useEffect(() => {
-        if (!canIdleEmote) {
-          setIdleEmote(null);
-          return undefined;
-        }
-        let cancelled = false;
-        let nextTimer = 0;
-        let doneTimer = 0;
-        const schedule = () => {
-          nextTimer = setTimeout(() => {
-            if (cancelled) return;
-            const r = Math.random();
-            const pick = r < 0.5 ? 'IDLE_LOOK' : r < 0.85 ? 'IDLE_SWAY' : 'IDLE_WAVE';
-            const dur = pick === 'IDLE_LOOK'
-              ? CLAWD_IDLE_LOOK_FRAMES.length * 140
-              : pick === 'IDLE_SWAY'
-                ? CLAWD_IDLE_SWAY_FRAMES.length * 140
-                : 720;
-            setIdleEmote(pick);
-            doneTimer = setTimeout(() => {
-              if (cancelled) return;
-              setIdleEmote(null);
-              schedule();
-            }, dur);
-          }, 6500 + Math.random() * 5500);
-        };
-        schedule();
-        return () => {
-          cancelled = true;
-          clearTimeout(nextTimer);
-          clearTimeout(doneTimer);
-        };
-      }, [canIdleEmote]);
-
-      let effectiveState = 'IDLE';
-      if (physicsMode === 'parachuting') effectiveState = 'PARACHUTE';
-      else if (physicsMode === 'dragging') effectiveState = 'DRAGGING';
-      else if (physicsMode === 'falling') effectiveState = 'FALLING';
-      else if (reaction) effectiveState = reaction.kind;
-      else if (errorFlash) effectiveState = 'ERROR';
-      else if (waiting) effectiveState = 'WAITING';
-      else if (laptopPhase === 'in') effectiveState = 'LAPTOP_IN';
-      else if (laptopPhase === 'out' && !pinnedAction) effectiveState = 'LAPTOP_OUT';
-      else if (pinnedAction === 'LAPTOP') effectiveState = laptopPhase === 'in' ? 'LAPTOP_IN' : 'LAPTOP';
-      else if (pinnedAction) effectiveState = pinnedAction;
-      else if (phase === 'working') effectiveState = laptopPhase === 'in' ? 'LAPTOP_IN' : 'WORKING';
-      else if (phase === 'thinking' || running) effectiveState = 'THINKING';
-      else if (asleep) effectiveState = 'ASLEEP';
-      else if (idleEmote) effectiveState = idleEmote;
-
-      const framePeriod = effectiveState === 'LAPTOP_IN' || effectiveState === 'LAPTOP_OUT' ? 85
-        : effectiveState === 'LAPTOP' || effectiveState === 'WORKING' ? 95
-          : effectiveState === 'DESKTOP' ? 240
-            : effectiveState === 'THINKING' || effectiveState === 'THINKING_POSE' ? 320
-              : effectiveState === 'MUSIC' || effectiveState === 'HAPPY' || effectiveState === 'HULA' ? 200
-                : effectiveState === 'WAVE' || effectiveState === 'WAITING' || effectiveState === 'IDLE_WAVE' ? 190
-                  : effectiveState === 'IDLE_LOOK' || effectiveState === 'IDLE_SWAY' ? 140
-                    : effectiveState === 'DRAGGING' || effectiveState === 'FALLING' ? 120
-                      : effectiveState === 'PARACHUTE' ? 240
-                        : effectiveState === 'ERROR' ? 80
-                          : effectiveState === 'INTERACT_JUMP' || effectiveState === 'POKE_LEFT' || effectiveState === 'POKE_RIGHT' ? 125
-                            : effectiveState === 'ASLEEP' ? 650
-                              : 0;
-
-      React.useEffect(() => {
-        if (reducedMotion || !framePeriod) return undefined;
-        const timer = setInterval(() => setFrameNow(performance.now()), framePeriod);
-        return () => clearInterval(timer);
-      }, [framePeriod, reducedMotion]);
-
-      React.useEffect(() => {
-        const blinkable = effectiveState === 'IDLE' || effectiveState === 'WAITING' || effectiveState === 'LAPTOP' || effectiveState === 'WORKING';
-        if (reducedMotion || !blinkable) {
-          setBlinking(false);
-          return undefined;
-        }
-        let cancelled = false;
-        let blinkTimer = 0;
-        let clearTimer = 0;
-        const schedule = () => {
-          blinkTimer = setTimeout(() => {
-            if (cancelled) return;
-            setBlinking(true);
-            clearTimer = setTimeout(() => {
-              if (cancelled) return;
-              setBlinking(false);
-              schedule();
-            }, 130);
-          }, 2800 + Math.random() * 2600);
-        };
-        schedule();
-        return () => {
-          cancelled = true;
-          clearTimeout(blinkTimer);
-          clearTimeout(clearTimer);
-        };
-      }, [effectiveState, reducedMotion]);
-
-      if (previousStateRef.current !== effectiveState) {
-        previousStateRef.current = effectiveState;
-        animationStartRef.current = performance.now();
-      }
-      const elapsed = reducedMotion ? 0 : Math.max(0, frameNow - animationStartRef.current);
-      const tick = framePeriod ? Math.floor(elapsed / framePeriod) : 0;
-      const isBlinking = blinking && !reducedMotion;
-      const shakeOffset = effectiveState === 'ERROR'
-        ? CLAWD_ERROR_OFFSETS[Math.min(4, Math.floor(elapsed / 80))]
-        : 0;
-
-      const matrix = generateClawdFrame(effectiveState, tick, isBlinking);
-      const stateLabel = t(CLAWD_STATE_KEYS[effectiveState] || CLAWD_STATE_KEYS.IDLE);
+      const activeClip = renderView.clip;
+      const activeFrame = renderView.frame;
+      const activeStrip = resolveClawdStrip(activeClip, CLAWD_PRIVATE_STRIPS);
+      const labelState = desiredTarget === 'WORKING' && (activeClip === 'LAPTOP' || activeClip === 'LAPTOP_IN')
+        ? 'WORKING'
+        : desiredTarget === 'WAITING' && activeClip === 'WAVE'
+          ? 'WAITING'
+          : activeClip;
+      const stateLabel = t(CLAWD_STATE_KEYS[labelState] || CLAWD_STATE_KEYS.IDLE);
       let toolLabel = '';
-      if (effectiveState === 'WORKING' && activeTool) toolLabel = activeTool;
-      else if (effectiveState === 'ERROR' && errorFlash?.tool) toolLabel = errorFlash.tool;
+      if (labelState === 'WORKING' && activeTool) toolLabel = activeTool;
+      else if (labelState === 'ERROR' && errorFlash?.tool) toolLabel = errorFlash.tool;
       const stateLine = toolLabel ? `${stateLabel} · ${toolLabel}` : stateLabel;
       const actionHint = t('clawd.action');
       const ariaLabel = `${t('clawd.label')} — ${stateLine}. ${actionHint}`;
-      const svgStyle = shakeOffset ? { transform: `translateX(${shakeOffset}px)` } : undefined;
-      const hasTallOverhead = effectiveState === 'THINKING'
-        || effectiveState === 'THINKING_POSE'
-        || effectiveState === 'MUSIC'
-        || effectiveState === 'ASLEEP'
-        || effectiveState === 'HAPPY';
+      const shakeStyle = renderView.shake ? { transform: `translateX(${renderView.shake}px)` } : undefined;
+      const hasTallOverhead = activeClip === 'THINKING'
+        || activeClip === 'THINKING_POSE'
+        || activeClip === 'MUSIC'
+        || activeClip === 'ASLEEP'
+        || activeClip === 'HAPPY'
+        || activeClip === 'INTERACT_JUMP';
       const tallRef = React.useRef(hasTallOverhead);
       tallRef.current = hasTallOverhead;
 
@@ -1778,8 +1937,6 @@ window.__ModuleLoader__.load({
         let vy = 0;
         let tilt = 0;
         let chuteTime = 0;
-        // Fixed station offset from the composer's right border (10px in real Claude).
-        // Stays strictly fixed unless the user explicitly drags Clawd along the composer.
         let rightInset = CLAWD_DEFAULT_RIGHT_INSET;
         let hovered = false;
         let focused = false;
@@ -1791,8 +1948,17 @@ window.__ModuleLoader__.load({
         let dragOffsetY = 0;
         let lastDragX = 0;
         let lastDragTime = 0;
-        let lastClickAt = 0;
+        let lastClickAt = -10000;
+        let pendingPokeTimer = 0;
         let mode = 'perched';
+        let nextBlinkAt = lastTime + 2600 + Math.random() * 2400;
+        let blinkUntil = 0;
+        let nextIdleEmoteAt = lastTime + 6500 + Math.random() * 5000;
+        let lastRenderedClip = animRef.current.clip;
+        let lastRenderedFrame = animRef.current.frame;
+        let lastRenderedBlink = false;
+        let lastRenderedShake = 0;
+        let errorElapsed = 0;
         const hintSize = { width: 0, height: 0 };
         let hintObserver = null;
 
@@ -1845,7 +2011,6 @@ window.__ModuleLoader__.load({
         function updateInsetFromX(perch) {
           const bodyX = x + anchorLeftPx;
           const rawInset = perch.rectRight - CLAWD_BODY_WIDTH - bodyX;
-          // Gently snap back to the canonical 10px top-right station when dropped near it
           rightInset = Math.abs(rawInset - CLAWD_DEFAULT_RIGHT_INSET) <= 16
             ? CLAWD_DEFAULT_RIGHT_INSET
             : Math.max(8, rawInset);
@@ -1927,6 +2092,10 @@ window.__ModuleLoader__.load({
           if (!dragMoved) {
             if (Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY) <= 4) return;
             dragMoved = true;
+            if (pendingPokeTimer) {
+              clearTimeout(pendingPokeTimer);
+              pendingPokeTimer = 0;
+            }
             setMode('dragging');
             refreshHint();
           }
@@ -1965,20 +2134,32 @@ window.__ModuleLoader__.load({
             const now = performance.now();
             if (now - lastClickAt <= CLAWD_DBLCLICK_MS) {
               lastClickAt = 0;
+              if (pendingPokeTimer) {
+                clearTimeout(pendingPokeTimer);
+                pendingPokeTimer = 0;
+              }
               cancelReaction();
               cycleAction();
             } else {
               lastClickAt = now;
               const bodyCenterScreenX = x + anchorCenterPx;
               const dxClick = Number.isFinite(event.clientX) ? event.clientX - bodyCenterScreenX : 0;
-              if (dxClick < -10) triggerPoke('POKE_LEFT');
-              else if (dxClick > 10) triggerPoke('POKE_RIGHT');
-              else triggerPoke('INTERACT_JUMP');
+              const pokeKind = dxClick < -10 ? 'POKE_LEFT' : dxClick > 10 ? 'POKE_RIGHT' : 'INTERACT_JUMP';
+              const inComputerPose = pinnedRef.current === 'LAPTOP' || pinnedRef.current === 'DESKTOP';
+              if (inComputerPose) {
+                if (pendingPokeTimer) clearTimeout(pendingPokeTimer);
+                pendingPokeTimer = setTimeout(() => {
+                  pendingPokeTimer = 0;
+                  triggerPoke(pokeKind);
+                }, 230);
+              } else {
+                triggerPoke(pokeKind);
+              }
             }
           } else if (dragMoved) {
             const perch = measurePerch();
             const dropHeight = perch.perchY - y;
-            const nextMode = reducedMotionRef.current ? 'perched' : classifyClawdDrop(dropHeight);
+            const nextMode = classifyClawdDrop(dropHeight);
             if (nextMode === 'parachuting') {
               vy = 20;
               chuteTime = 0;
@@ -2056,11 +2237,12 @@ window.__ModuleLoader__.load({
         }
 
         function frame(now) {
-          const dtMs = Math.min(now - lastTime, 64);
+          const dtMs = Math.max(0, Math.min(now - lastTime, 64));
           const dt = dtMs / 1000;
           lastTime = now;
           const perch = measurePerch();
 
+          // 1. Physics update (fixed top-right station, smooth drag, pendulum parachute)
           if (mode === 'dragging') {
             tilt *= Math.pow(0.05, dt);
             applyPosition();
@@ -2102,10 +2284,9 @@ window.__ModuleLoader__.load({
             }
             applyPosition();
           } else {
-            // Strictly fixed station on the composer top-right edge (no autonomous walking).
             const targetFixedX = perch.fixedX;
             if (Math.abs(targetFixedX - x) > 0.3) {
-              x += Math.abs(targetFixedX - x) < 2 || reducedMotionRef.current
+              x += Math.abs(targetFixedX - x) < 2
                 ? (targetFixedX - x)
                 : (targetFixedX - x) * Math.min(1, dt * 18);
             }
@@ -2115,16 +2296,74 @@ window.__ModuleLoader__.load({
               chuteTime = 0;
               setMode('parachuting');
               applyPosition();
-              raf = requestAnimationFrame(frame);
-              return;
+            } else {
+              if (Math.abs(dyPerch) > 0.3) {
+                y += Math.abs(dyPerch) < 2
+                  ? dyPerch
+                  : dyPerch * Math.min(1, dt * 18);
+              }
+              tilt = 0;
+              applyPosition();
             }
-            if (Math.abs(dyPerch) > 0.3) {
-              y += Math.abs(dyPerch) < 2 || reducedMotionRef.current
-                ? dyPerch
-                : dyPerch * Math.min(1, dt * 18);
+          }
+
+          // 2. Subtle in-place idle micro-emotes (never moves off fixed station)
+          if (canIdleEmoteRef.current && animRef.current.clip === 'IDLE') {
+            if (now >= nextIdleEmoteAt) {
+              const roll = Math.random();
+              const pick = roll < 0.45 ? 'IDLE_LOOK' : roll < 0.85 ? 'IDLE_SWAY' : 'IDLE_WAVE';
+              nextIdleEmoteAt = now + 7000 + Math.random() * 6000;
+              setIdleEmote(pick);
             }
-            tilt = 0;
-            applyPosition();
+          } else {
+            nextIdleEmoteAt = Math.max(nextIdleEmoteAt, now + 4500);
+          }
+
+          // 3. Single-timeline deterministic animation step (12fps/16fps, zero setTimeout races)
+          const anim = stepClawdAnim(animRef.current, desiredRef.current, dt, CLAWD_PRIVATE_STRIPS);
+          if (anim.oneShotDone) {
+            const finished = anim.clip;
+            anim.oneShotDone = false;
+            clearOneShot(finished);
+          }
+
+          // Natural 2x1 horizontal slit blink when standing still
+          const canBlink = anim.clip === 'IDLE' || (anim.clip === 'LAPTOP' && !resolveClawdStrip('LAPTOP', CLAWD_PRIVATE_STRIPS));
+          let blinkNow = false;
+          if (canBlink) {
+            if (now >= nextBlinkAt) {
+              blinkUntil = now + 130;
+              nextBlinkAt = now + 2800 + Math.random() * 2600;
+            }
+            blinkNow = now < blinkUntil;
+          }
+
+          let shakeNow = 0;
+          if (anim.clip === 'ERROR') {
+            errorElapsed += dtMs;
+            shakeNow = CLAWD_ERROR_OFFSETS[Math.min(4, Math.floor(errorElapsed / 80))];
+          } else {
+            errorElapsed = 0;
+          }
+
+          const strip = resolveClawdStrip(anim.clip, CLAWD_PRIVATE_STRIPS);
+          const sameClip = anim.clip === lastRenderedClip;
+          const frameChanged = anim.frame !== lastRenderedFrame;
+          const blinkChanged = blinkNow !== lastRenderedBlink;
+          const shakeChanged = shakeNow !== lastRenderedShake;
+
+          if (sameClip && strip && spriteRef.current && frameChanged && !blinkChanged && !shakeChanged) {
+            // Fast path: advance sprite sheet frame directly in DOM with zero React re-render
+            const stepPx = strip.w * CLAWD_PIXEL;
+            spriteRef.current.style.backgroundPosition = `-${anim.frame * stepPx}px 0px`;
+            pet.dataset.frame = String(anim.frame);
+            lastRenderedFrame = anim.frame;
+          } else if (!sameClip || frameChanged || blinkChanged || shakeChanged) {
+            lastRenderedClip = anim.clip;
+            lastRenderedFrame = anim.frame;
+            lastRenderedBlink = blinkNow;
+            lastRenderedShake = shakeNow;
+            setRenderView({ clip: anim.clip, frame: anim.frame, blink: blinkNow, shake: shakeNow });
           }
 
           raf = requestAnimationFrame(frame);
@@ -2160,6 +2399,7 @@ window.__ModuleLoader__.load({
 
         return () => {
           cancelAnimationFrame(raf);
+          if (pendingPokeTimer) clearTimeout(pendingPokeTimer);
           window.removeEventListener('resize', onResize);
           pet.removeEventListener('pointerenter', onPointerEnter);
           pet.removeEventListener('pointerleave', onPointerLeave);
@@ -2172,26 +2412,63 @@ window.__ModuleLoader__.load({
           pet.removeEventListener('keydown', onKeyDown);
           if (hintObserver) hintObserver.disconnect();
         };
-      }, [triggerPoke, cancelReaction, cycleAction]);
+      }, [triggerPoke, cancelReaction, cycleAction, clearOneShot]);
 
-      const pixels = [];
-      for (let py = 0; py < matrix.length; py += 1) {
-        for (let px = 0; px < matrix[py].length; px += 1) {
-          const code = matrix[py][px];
-          if (code !== '.') {
-            pixels.push(h('rect', {
-              key: `${py}-${px}`,
-              x: px * CLAWD_PIXEL,
-              y: py * CLAWD_PIXEL,
-              width: CLAWD_PIXEL,
-              height: CLAWD_PIXEL,
-              fill: CLAWD_PALETTE[code] || 'currentColor',
-            }));
+      let visualNode = null;
+      if (activeStrip) {
+        const box = computeStripBox(activeStrip);
+        const totalW = activeStrip.frames * box.width;
+        const liveFrame = animRef.current.clip === activeClip ? animRef.current.frame : activeFrame;
+        const posX = -(liveFrame * box.width);
+        const transforms = [];
+        if (renderView.shake) transforms.push(`translateX(${renderView.shake}px)`);
+        if (activeStrip.mirror) transforms.push('scaleX(-1)');
+        visualNode = h('span', {
+          className: 'claude-code-clawd__sprite',
+          ref: spriteRef,
+          'aria-hidden': 'true',
+          style: {
+            left: `${box.left}px`,
+            top: `${box.top}px`,
+            width: `${box.width}px`,
+            height: `${box.height}px`,
+            backgroundImage: `url("${activeStrip.url}")`,
+            backgroundSize: `${totalW}px ${box.height}px`,
+            backgroundPosition: `${posX}px 0px`,
+            transform: transforms.length ? transforms.join(' ') : undefined,
+          },
+        });
+      } else {
+        const matrix = generateClawdFrame(activeClip, activeFrame, renderView.blink);
+        const pixels = [];
+        for (let py = 0; py < matrix.length; py += 1) {
+          for (let px = 0; px < matrix[py].length; px += 1) {
+            const code = matrix[py][px];
+            if (code !== '.') {
+              pixels.push(h('rect', {
+                key: `${py}-${px}`,
+                x: px * CLAWD_PIXEL,
+                y: py * CLAWD_PIXEL,
+                width: CLAWD_PIXEL,
+                height: CLAWD_PIXEL,
+                fill: CLAWD_PALETTE[code] || 'currentColor',
+              }));
+            }
           }
         }
+        visualNode = h('svg', {
+          className: 'claude-code-clawd__svg',
+          width: CLAWD_WIDTH,
+          height: CLAWD_HEIGHT,
+          viewBox: `0 0 ${CLAWD_WIDTH} ${CLAWD_HEIGHT}`,
+          shapeRendering: 'crispEdges',
+          style: shakeStyle,
+          'aria-hidden': 'true',
+          focusable: 'false',
+        }, pixels);
       }
 
-      const chutePixels = effectiveState === 'PARACHUTE'
+      const chutePixels = activeClip === 'PARACHUTE'
         ? CLAWD_PARACHUTE_CANOPY.flatMap((row, py) =>
             row.map((code, px) => (code === '.' ? null : h('rect', {
               key: `c-${py}-${px}`,
@@ -2211,7 +2488,10 @@ window.__ModuleLoader__.load({
           type: 'button',
           className: 'claude-code-clawd',
           ref: petRef,
-          'data-state': effectiveState,
+          'data-state': activeClip,
+          'data-clip': activeClip,
+          'data-frame': String(activeFrame),
+          'data-renderer': activeStrip ? 'sprite' : 'svg',
           'data-physics': physicsMode,
           tabIndex: 0,
           'aria-label': ariaLabel,
@@ -2228,16 +2508,7 @@ window.__ModuleLoader__.load({
                 focusable: 'false',
               }, chutePixels)
             : null,
-          h('svg', {
-            className: 'claude-code-clawd__svg',
-            width: CLAWD_WIDTH,
-            height: CLAWD_HEIGHT,
-            viewBox: `0 0 ${CLAWD_WIDTH} ${CLAWD_HEIGHT}`,
-            shapeRendering: 'crispEdges',
-            style: svgStyle,
-            'aria-hidden': 'true',
-            focusable: 'false',
-          }, pixels),
+          visualNode,
         ),
         h('div', {
           className: 'claude-code-clawd__hint',
