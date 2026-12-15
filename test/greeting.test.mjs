@@ -3,64 +3,94 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const src = fs.readFileSync(fileURLToPath(new URL('../src/client.js', import.meta.url)), 'utf8');
+const localeStart = src.indexOf('    const SKIN_LOCALE = {');
+const localeEnd = src.indexOf('    function TopBarIcon(', localeStart);
+assert.ok(localeStart >= 0 && localeEnd > localeStart, 'SKIN_LOCALE block markers found');
+const SKIN_LOCALE = new Function(`${src.slice(localeStart, localeEnd)}\nreturn SKIN_LOCALE;`)();
+
 const start = src.indexOf('    const GREETING_SLOTS = [');
 const end = src.indexOf('    function HeroBrandMark(', start);
 assert.ok(start >= 0 && end > start, 'greeting block markers found');
 const snippet = src.slice(start, end);
 
-const dictionaries = {
-  zh: {
-    night: '您好，夜猫子', afternoon: '下午好', evening: '晚上好',
-    'weekday.0': '周日快乐', 'weekday.1': '周一快乐', 'weekday.2': '周二快乐',
-    'weekday.3': '周三快乐', 'weekday.4': '周四快乐', 'weekday.5': '周五快乐',
-    'weekday.6': '周六快乐',
-    'code.morning': '开始今天的构建', 'code.afternoon': '继续推进代码',
-    'code.evening': '今晚交付点什么', 'code.night': '夜深了，专注编码',
-  },
-  en: {
-    night: 'Hello, night owl', afternoon: 'Good afternoon', evening: 'Good evening',
-    'weekday.0': 'Happy Sunday', 'weekday.1': 'Happy Monday', 'weekday.2': 'Happy Tuesday',
-    'weekday.3': 'Happy Wednesday', 'weekday.4': 'Happy Thursday', 'weekday.5': 'Happy Friday',
-    'weekday.6': 'Happy Saturday',
-    'code.morning': 'Ready to build', 'code.afternoon': 'Back in the flow',
-    'code.evening': 'Shipping tonight', 'code.night': 'Late-night coding',
-  },
-};
-
 function makeResolver(locale, name) {
-  const map = dictionaries[locale];
-  const t = key => map[key.replace(/^greeting\./, '')] ?? key;
+  const dict = SKIN_LOCALE[locale];
+  const t = (key, params) => {
+    let text = dict[key] ?? key;
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        text = text.replaceAll(`{${k}}`, String(v));
+      }
+    }
+    return text;
+  };
   const document = { documentElement: { lang: locale === 'zh' ? 'zh-CN' : 'en-US' } };
-  const fn = new Function('t', 'PROFILE_NAME', 'document', `${snippet}\nreturn resolveGreeting;`);
-  const resolver = fn(t, name, document);
-  return (date, scene = 'home') => resolver(t, scene, date);
+  const fn = new Function('PROFILE_NAME', 'document', `${snippet}\nreturn { resolveGreeting, resolveTimePeriod };`);
+  const { resolveGreeting, resolveTimePeriod } = fn(name, document);
+  return {
+    greet: (date, scene = 'home', context = {}) => resolveGreeting(t, scene, date, context),
+    period: (date) => resolveTimePeriod(date),
+  };
 }
 
+// All 7 time periods across 24 hours
+const probe = makeResolver('zh', '');
+assert.equal(probe.period(new Date(2026, 11, 14, 2, 0)), 'lateNight');
+assert.equal(probe.period(new Date(2026, 11, 14, 6, 30)), 'earlyMorning');
+assert.equal(probe.period(new Date(2026, 11, 14, 10, 0)), 'morning');
+assert.equal(probe.period(new Date(2026, 11, 14, 12, 30)), 'noon');
+assert.equal(probe.period(new Date(2026, 11, 14, 15, 0)), 'afternoon');
+assert.equal(probe.period(new Date(2026, 11, 14, 20, 0)), 'evening');
+assert.equal(probe.period(new Date(2026, 11, 14, 23, 0)), 'night');
+
+// 2026-12-14 is Monday; 2026-12-15 is Tuesday; 2026-12-19 is Saturday; 2026-12-20 is Sunday
 const cases = [
-  ['zh', 'Alex', new Date(2026, 11, 14, 7, 45), 'home', '周一快乐，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 7, 45), 'chat', '周一快乐，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 13, 0), 'home', '下午好，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 19, 0), 'chat', '晚上好，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 23, 0), 'home', '您好，夜猫子'],
-  ['zh', 'Alex', new Date(2026, 11, 15, 6, 0), 'home', '周二快乐，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 9, 0), 'code', '开始今天的构建，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 15, 0), 'code', '继续推进代码，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 20, 0), 'code', '今晚交付点什么，Alex'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 2, 0), 'code', '夜深了，专注编码'],
-  ['zh', '', new Date(2026, 11, 14, 9, 0), 'code', '开始今天的构建'],
-  ['en', 'Zoe', new Date(2026, 11, 14, 7, 45), 'home', 'Happy Monday, Zoe'],
-  ['en', 'Zoe', new Date(2026, 11, 14, 9, 0), 'code', 'Ready to build, Zoe'],
-  ['en', 'Zoe', new Date(2026, 11, 14, 14, 0), 'code', 'Back in the flow, Zoe'],
-  ['en', 'Zoe', new Date(2026, 11, 14, 20, 0), 'code', 'Shipping tonight, Zoe'],
-  ['en', 'Zoe', new Date(2026, 11, 14, 23, 30), 'code', 'Late-night coding'],
-  ['en', '', new Date(2026, 11, 14, 7, 45), 'home', 'Happy Monday'],
-  ['zh', '', new Date(2026, 11, 14, 13, 0), 'home', '下午好'],
-  ['zh', 'Alex', new Date(2026, 11, 14, 7, 45), 'other', ''],
+  // Chinese Chat / Home across all 7 periods
+  ['zh', 'Alex', new Date(2026, 11, 14, 2, 0), 'chat', {}, '您好，夜猫子'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 7, 15), 'home', {}, '早安，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 10, 0), 'chat', {}, '周一快乐，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 15, 10, 0), 'home', {}, '周二快乐，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 13, 0), 'home', {}, '中午好，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 15, 30), 'chat', {}, '下午好，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 19, 30), 'chat', {}, '晚上好，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 23, 0), 'home', {}, '您好，夜猫子'],
+  ['zh', '', new Date(2026, 11, 14, 13, 0), 'home', {}, '中午好'],
+
+  // Chinese Code scene (7 periods + weekend variation)
+  ['zh', 'Alex', new Date(2026, 11, 14, 2, 0), 'code', {}, '凌晨还在写代码，注意休息'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 7, 30), 'code', {}, '早安，开始今天的构建，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 10, 0), 'code', {}, '上午好，今天交付什么功能，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 19, 10, 0), 'code', {}, '周末愉快，写点有趣的代码，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 20, 8, 0), 'code', {}, '周末愉快，写点有趣的代码，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 12, 30), 'code', {}, '中午好，午间来点新灵感，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 15, 0), 'code', {}, '下午好，继续推进代码，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 20, 0), 'code', {}, '晚上好，今晚交付点什么，Alex'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 23, 15), 'code', {}, '夜深了，专注编码'],
+  ['zh', '', new Date(2026, 11, 14, 10, 0), 'code', {}, '上午好，今天交付什么功能'],
+
+  // Chinese Workspace scene + empty workspace fallback to code
+  ['zh', 'Alex', new Date(2026, 11, 14, 10, 0), 'workspace', { workspaceName: '风味claude' }, '上午好，推进 风味claude 的构建'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 20, 30), 'workspace', { workspaceName: '风味claude' }, '晚上好，今晚打磨 风味claude'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 2, 30), 'workspace', { workspaceName: '风味claude' }, '凌晨了，还在打磨 风味claude'],
+  ['zh', '', new Date(2026, 11, 14, 10, 0), 'workspace', { workspaceName: '' }, '上午好，今天交付什么功能'],
+
+  // English Chat / Code / Workspace
+  ['en', 'Zoe', new Date(2026, 11, 14, 7, 30), 'home', {}, 'Good morning, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 10, 0), 'chat', {}, 'Happy Monday, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 12, 45), 'chat', {}, 'Good midday, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 10, 0), 'code', {}, 'What are we shipping today, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 19, 10, 0), 'code', {}, 'Happy weekend — ready to build, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 15, 0), 'code', {}, 'Back in the flow, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 20, 0), 'code', {}, 'Shipping tonight, Zoe'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 23, 30), 'code', {}, 'Late-night coding'],
+  ['en', 'Zoe', new Date(2026, 11, 14, 15, 0), 'workspace', { workspaceName: 'harness-ui' }, 'Afternoon sprint on harness-ui'],
+  ['en', '', new Date(2026, 11, 14, 10, 0), 'home', {}, 'Happy Monday'],
+  ['zh', 'Alex', new Date(2026, 11, 14, 10, 0), 'other', {}, ''],
 ];
 
-for (const [locale, name, date, scene, expected] of cases) {
-  const actual = makeResolver(locale, name)(date, scene);
-  assert.equal(actual, expected, `${locale} ${date.toISOString()} scene=${scene} name=${JSON.stringify(name)}`);
+for (const [locale, name, date, scene, context, expected] of cases) {
+  const actual = makeResolver(locale, name).greet(date, scene, context);
+  assert.equal(actual, expected, `${locale} ${date.toISOString()} scene=${scene} ctx=${JSON.stringify(context)}`);
 }
 
 console.log('greeting resolver: OK');

@@ -1,7 +1,7 @@
 {
   "name": "dsh-claude-code-skin",
   "version": "0.2.0",
-  "description": "Windows-first Claude Code Desktop-style skin for DeepSeek Harness, with Claude Spark, live greeting, an interactive 18×6 Clawd companion and a Claude-style thinking spinner.",
+  "description": "Windows-first Claude Code Desktop-style skin for DeepSeek Harness, with Claude Spark, time & scene-aware greeting, a composer-perched interactive pixel Clawd companion and a Claude-style thinking spinner.",
   "keywords": [
     "claude",
     "claude-code",

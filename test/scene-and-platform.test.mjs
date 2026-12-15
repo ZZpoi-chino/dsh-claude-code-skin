@@ -45,5 +45,8 @@ assert.ok(themeCss.includes('body[data-dsh-claude-skin] .SNx2jG_frame'), 'turn n
 assert.ok(themeCss.includes('--dsw-alias-markdown-code-block: #141413 !important;'), 'warm neutral dark code block token present');
 assert.ok(themeCss.includes('.claude-code-topbar--darwin'), 'macOS topbar traffic-light clearance rule present');
 assert.ok(themeCss.includes('html[data-platform="darwin"] body[data-dsh-claude-skin]'), 'macOS warm vibrancy override present');
+assert.ok(themeCss.includes('.claude-code-clawd__chute'), 'Clawd parachute canopy style present');
+assert.ok(themeCss.includes('.claude-code-clawd__hit'), 'Clawd tight pointer hit-box rule present');
+assert.ok(themeCss.includes('width: 72px;\n  height: 48px;'), 'Clawd 24x16 SVG canvas dimensions present');
 
 console.log('scene and platform layer: OK');

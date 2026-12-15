@@ -31,21 +31,43 @@ window.__ModuleLoader__.load({
         'greeting.weekday.5': '周五快乐',
         'greeting.weekday.6': '周六快乐',
         'greeting.night': '您好，夜猫子',
+        'greeting.earlyMorning': '早安',
+        'greeting.noon': '中午好',
         'greeting.afternoon': '下午好',
         'greeting.evening': '晚上好',
-        'greeting.code.morning': '开始今天的构建',
-        'greeting.code.afternoon': '继续推进代码',
-        'greeting.code.evening': '今晚交付点什么',
+        'greeting.code.lateNight': '凌晨还在写代码，注意休息',
+        'greeting.code.earlyMorning': '早安，开始今天的构建',
+        'greeting.code.morning': '上午好，今天交付什么功能',
+        'greeting.code.weekend': '周末愉快，写点有趣的代码',
+        'greeting.code.noon': '中午好，午间来点新灵感',
+        'greeting.code.afternoon': '下午好，继续推进代码',
+        'greeting.code.evening': '晚上好，今晚交付点什么',
         'greeting.code.night': '夜深了，专注编码',
+        'greeting.workspace.lateNight': '凌晨了，还在打磨 {workspace}',
+        'greeting.workspace.earlyMorning': '早安，开启 {workspace} 的新一天',
+        'greeting.workspace.morning': '上午好，推进 {workspace} 的构建',
+        'greeting.workspace.noon': '中午好，给 {workspace} 加点灵感',
+        'greeting.workspace.afternoon': '下午好，继续完善 {workspace}',
+        'greeting.workspace.evening': '晚上好，今晚打磨 {workspace}',
+        'greeting.workspace.night': '夜深了，专注构建 {workspace}',
         'clawd.label': 'Clawd',
-        'clawd.action': '点击跳一下',
+        'clawd.action': '单击跳跃 · 双击切动作/拿笔记本 · 拖高跳伞',
         'clawd.state.idle': '空闲',
+        'clawd.state.walking': '散步中',
         'clawd.state.thinking': '思考中',
-        'clawd.state.working': '工作中',
+        'clawd.state.working': '拿笔记本工作中',
         'clawd.state.waiting': '等待确认',
         'clawd.state.asleep': '睡着了',
         'clawd.state.error': '出错了',
-        'clawd.state.interact': '互动中',
+        'clawd.state.interact': '开心跳起',
+        'clawd.state.dragging': '被拎起来了',
+        'clawd.state.falling': '下落中',
+        'clawd.state.parachute': '降落伞滑翔中',
+        'clawd.state.laptop': '拿笔记本敲代码',
+        'clawd.state.desktop': '复古电脑办公',
+        'clawd.state.hula': '转呼啦圈',
+        'clawd.state.wave': '招手打招呼',
+        'clawd.state.dance': '开心跳舞',
         'placeholder.hero': '今天我能为您做些什么？',
         'placeholder.code': '描述要构建的功能、修复的问题或重构的思路…',
         'search.title': '搜索',
@@ -97,21 +119,43 @@ window.__ModuleLoader__.load({
         'greeting.weekday.5': 'Happy Friday',
         'greeting.weekday.6': 'Happy Saturday',
         'greeting.night': 'Hello, night owl',
+        'greeting.earlyMorning': 'Good morning',
+        'greeting.noon': 'Good midday',
         'greeting.afternoon': 'Good afternoon',
         'greeting.evening': 'Good evening',
-        'greeting.code.morning': 'Ready to build',
+        'greeting.code.lateNight': 'Burning the midnight oil',
+        'greeting.code.earlyMorning': 'Good morning — ready to build',
+        'greeting.code.morning': 'What are we shipping today',
+        'greeting.code.weekend': 'Happy weekend — ready to build',
+        'greeting.code.noon': 'Midday coding flow',
         'greeting.code.afternoon': 'Back in the flow',
         'greeting.code.evening': 'Shipping tonight',
         'greeting.code.night': 'Late-night coding',
+        'greeting.workspace.lateNight': 'Midnight work on {workspace}',
+        'greeting.workspace.earlyMorning': 'Morning — building {workspace}',
+        'greeting.workspace.morning': 'Shipping {workspace} this morning',
+        'greeting.workspace.noon': 'Midday flow on {workspace}',
+        'greeting.workspace.afternoon': 'Afternoon sprint on {workspace}',
+        'greeting.workspace.evening': 'Evening polish on {workspace}',
+        'greeting.workspace.night': 'Late-night coding on {workspace}',
         'clawd.label': 'Clawd',
-        'clawd.action': 'Click to jump',
+        'clawd.action': 'Click jump · Double-click action/laptop · Drag high to parachute',
         'clawd.state.idle': 'Idle',
+        'clawd.state.walking': 'Strolling',
         'clawd.state.thinking': 'Thinking',
-        'clawd.state.working': 'Working',
+        'clawd.state.working': 'Coding on laptop',
         'clawd.state.waiting': 'Waiting',
         'clawd.state.asleep': 'Sleeping',
         'clawd.state.error': 'Error',
         'clawd.state.interact': 'Jumping',
+        'clawd.state.dragging': 'Picked up',
+        'clawd.state.falling': 'Dropping',
+        'clawd.state.parachute': 'Parachuting',
+        'clawd.state.laptop': 'Laptop mode',
+        'clawd.state.desktop': 'Retro desktop',
+        'clawd.state.hula': 'Hula dance',
+        'clawd.state.wave': 'Waving',
+        'clawd.state.dance': 'Happy dance',
         'placeholder.hero': 'What can I help you with today?',
         'placeholder.code': 'Describe a feature to build, a bug to fix, or code to refactor…',
         'search.title': 'Search',
@@ -223,47 +267,96 @@ window.__ModuleLoader__.load({
     }
 
     const GREETING_SLOTS = [
-      { until: 5, key: 'greeting.night', name: false },
-      { until: 12, weekday: true, name: true },
-      { until: 18, key: 'greeting.afternoon', name: true },
-      { until: 22, key: 'greeting.evening', name: true },
-      { until: 24, key: 'greeting.night', name: false },
+      { until: 5, period: 'lateNight', key: 'greeting.night', name: false },
+      { until: 9, period: 'earlyMorning', key: 'greeting.earlyMorning', name: true },
+      { until: 12, period: 'morning', weekday: true, name: true },
+      { until: 14, period: 'noon', key: 'greeting.noon', name: true },
+      { until: 18, period: 'afternoon', key: 'greeting.afternoon', name: true },
+      { until: 22, period: 'evening', key: 'greeting.evening', name: true },
+      { until: 24, period: 'night', key: 'greeting.night', name: false },
     ];
 
     const CODE_GREETING_SLOTS = [
-      { until: 5, key: 'greeting.code.night', name: false },
-      { until: 12, key: 'greeting.code.morning', name: true },
-      { until: 18, key: 'greeting.code.afternoon', name: true },
-      { until: 22, key: 'greeting.code.evening', name: true },
-      { until: 24, key: 'greeting.code.night', name: false },
+      { until: 5, period: 'lateNight', key: 'greeting.code.lateNight', name: false },
+      { until: 9, period: 'earlyMorning', key: 'greeting.code.earlyMorning', weekendKey: 'greeting.code.weekend', name: true },
+      { until: 12, period: 'morning', key: 'greeting.code.morning', weekendKey: 'greeting.code.weekend', name: true },
+      { until: 14, period: 'noon', key: 'greeting.code.noon', name: true },
+      { until: 18, period: 'afternoon', key: 'greeting.code.afternoon', name: true },
+      { until: 22, period: 'evening', key: 'greeting.code.evening', name: true },
+      { until: 24, period: 'night', key: 'greeting.code.night', name: false },
     ];
 
-    function resolveGreeting(t, scene, now) {
+    function resolveTimePeriod(now) {
+      const hour = now.getHours();
+      const slot = GREETING_SLOTS.find(entry => hour < entry.until) || GREETING_SLOTS[GREETING_SLOTS.length - 1];
+      return slot.period;
+    }
+
+    function resolveGreeting(t, scene, now, context = {}) {
+      const workspaceName = typeof context?.workspaceName === 'string' ? context.workspaceName.trim() : '';
+      const effectiveScene = scene === 'workspace' && !workspaceName ? 'code' : scene;
+      if (effectiveScene === 'workspace') {
+        const period = resolveTimePeriod(now);
+        return t(`greeting.workspace.${period}`, { workspace: workspaceName });
+      }
       let slots = null;
-      if (scene === 'home' || scene === 'chat') slots = GREETING_SLOTS;
-      else if (scene === 'code') slots = CODE_GREETING_SLOTS;
+      if (effectiveScene === 'home' || effectiveScene === 'chat') slots = GREETING_SLOTS;
+      else if (effectiveScene === 'code') slots = CODE_GREETING_SLOTS;
       else return '';
       const slot = slots.find(entry => now.getHours() < entry.until) || slots[slots.length - 1];
-      const text = slot.weekday ? t(`greeting.weekday.${now.getDay()}`) : t(slot.key);
+      const day = now.getDay();
+      const isWeekend = day === 0 || day === 6;
+      let text;
+      if (slot.weekday) text = t(`greeting.weekday.${day}`);
+      else if (isWeekend && slot.weekendKey) text = t(slot.weekendKey);
+      else text = t(slot.key);
       if (!slot.name || !PROFILE_NAME) return text;
       const chinese = typeof document !== 'undefined'
         && /^zh/i.test(document.documentElement.lang || '');
       return `${text}${chinese ? '，' : ', '}${PROFILE_NAME}`;
     }
 
-    function HeroBrandMark({ t, useScene }) {
+    function HeroBrandMark({ t, useScene, useSessions, useWorkspaces, sessionId }) {
       const readScene = typeof useScene === 'function' ? useScene : useDefaultScene;
       const scene = normalizeScene(readScene(value => value));
+      const readSessions = typeof useSessions === 'function' ? useSessions : useClawdSessionFallback;
+      const readWorkspaces = typeof useWorkspaces === 'function' ? useWorkspaces : useClawdSessionFallback;
+      const sessionList = readSessions(CLAWD_SELECT_SESSIONS);
+      const workspaces = readWorkspaces(CLAWD_SELECT_SESSIONS);
       const [now, setNow] = React.useState(() => new Date());
       React.useEffect(() => {
-        const timer = setInterval(() => setNow(new Date()), 60000);
+        const timer = setInterval(() => setNow(new Date()), 30000);
         return () => clearInterval(timer);
       }, []);
-      const greeting = resolveGreeting(t, scene, now);
+      const workspaceName = React.useMemo(() => {
+        const byId = sessionList?.byId;
+        if (!byId) return '';
+        const row = (sessionId && byId[sessionId])
+          || Object.values(byId).find(candidate => (candidate.retainedBy?.mainView ?? 0) > 0);
+        const items = workspaces?.items || [];
+        const cwd = typeof row?.cwd === 'string' ? row.cwd.trim() : '';
+        if (cwd) {
+          const norm = cwd.replace(/[\\/]+$/, '').toLowerCase();
+          const matched = items.find(item => item && typeof item.path === 'string'
+            && item.path.replace(/[\\/]+$/, '').toLowerCase() === norm);
+          if (matched?.title) return matched.title;
+          return cwd.split(/[\\/]+/).filter(Boolean).pop() || '';
+        }
+        if (row?.id) {
+          const bySession = items.find(item => Array.isArray(item?.sessionIds)
+            && item.sessionIds.includes(row.id));
+          if (bySession?.title) return bySession.title;
+        }
+        return '';
+      }, [sessionList, workspaces, sessionId]);
+      const greetingScene = scene === 'code' && workspaceName ? 'workspace' : scene;
+      const period = resolveTimePeriod(now);
+      const greeting = resolveGreeting(t, greetingScene, now, { workspaceName });
       return h('span', {
         className: 'claude-code-hero-headline',
         'data-claude-greeting': '',
-        'data-claude-greeting-scene': scene,
+        'data-claude-greeting-scene': greetingScene,
+        'data-claude-greeting-period': period,
       },
         h(ClaudeSpark, { size: 30 }),
         h('span', { className: 'claude-code-hero-greeting' }, greeting),
@@ -276,31 +369,520 @@ window.__ModuleLoader__.load({
       return h('span', null, t(scene === 'code' ? 'placeholder.code' : 'placeholder.hero'));
     }
 
-    const CLAWD_PIXEL = 4;
-    const CLAWD_WIDTH = 18 * CLAWD_PIXEL;
-    const CLAWD_HEIGHT = 6 * CLAWD_PIXEL;
+    const CLAWD_PIXEL = 3;
+    const CLAWD_COLS = 24;
+    const CLAWD_ROWS = 16;
+    const CLAWD_WIDTH = CLAWD_COLS * CLAWD_PIXEL;
+    const CLAWD_HEIGHT = CLAWD_ROWS * CLAWD_PIXEL;
+    const CLAWD_CHUTE_ROWS = 11;
+    const CLAWD_CHUTE_HEIGHT = CLAWD_CHUTE_ROWS * CLAWD_PIXEL;
     const CLAWD_SLEEP_MS = 120000;
-    const CLAWD_INTERACT_MS = 420;
+    const CLAWD_INTERACT_MS = 460;
     const CLAWD_ERROR_MS = 1500;
-    const CLAWD_SPINNER_RESERVE = 16;
-    const CLAWD_BASE_MATRIX = [
-      [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
-      [0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0],
-      [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-      [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
-      [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    ];
+    const CLAWD_DBLCLICK_MS = 320;
+    const CLAWD_PARACHUTE_HEIGHT = 90;
+    const CLAWD_PARACHUTE_SPEED = 74;
+    const CLAWD_ACTIONS = ['LAPTOP', 'DESKTOP', 'HULA', 'WAVE', 'DANCE'];
     const CLAWD_THINKING_FRAMES = ['·', '✢', '✳', '∗', '✻', '✽', '✻', '∗', '✳', '✢'];
-    const CLAWD_ERROR_OFFSETS = [-1, 1, -1, 1, 0];
+    const CLAWD_ERROR_OFFSETS = [-2, 2, -2, 2, 0];
+
+    function parseClawdGrid(rows) {
+      return rows.map(line => line.split(''));
+    }
+
+    // Authentic chunky 13x8 Clawd silhouette grounded on row 15 inside a 24x16 canvas:
+    // 9px head, solid dark #141413 eyes, 2x2 side arms, and 4 stubby 2px-tall legs.
+    const CLAWD_BASE_MATRIX = parseClawdGrid([
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '.......CCCCCCCCC........',
+      '.......CECCCCCEC........',
+      '.....CCCCCCCCCCCCC......',
+      '.....CCCCCCCCCCCCC......',
+      '.......CCCCCCCCC........',
+      '.......CCCCCCCCC........',
+      '.......C.C...C.C........',
+      '.......C.C...C.C........',
+    ]);
+
+    const CLAWD_SQUASH_MATRIX = parseClawdGrid([
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '.......CCCCCCCCC........',
+      '.......CECCCCCEC........',
+      '.....CCCCCCCCCCCCC......',
+      '.....CCCCCCCCCCCCC......',
+      '.......CCCCCCCCC........',
+      '.......CCCCCCCCC........',
+      '.......C.C...C.C........',
+    ]);
+
+    const CLAWD_JUMP_AIR_MATRIX = parseClawdGrid([
+      '........................',
+      '........................',
+      '........................',
+      '.......CC.....CC........',
+      '.......CC.....CC........',
+      '.......CCCCCCCCC........',
+      '.......CECCCCCEC........',
+      '.......CCCCCCCCC........',
+      '.......CCCCCCCCC........',
+      '.......CCCCCCCCC........',
+      '.......CCCCCCCCC........',
+      '.......C.C...C.C........',
+      '.......C.C...C.C........',
+      '........................',
+      '........................',
+      '........................',
+    ]);
+
+    const CLAWD_WALK_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......SSCCCCCCC........',
+        '.......SSCCECCEC........',
+        '.....SSCCCCCCCCCCC......',
+        '.....SSCCCCCCCCCCC......',
+        '.......SSCCCCCCC........',
+        '.......SSCCCCCCC........',
+        '......S..C...C..C.......',
+        '......S..C...C..C.......',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......SSCCCCCCC........',
+        '.......SSCCECCEC........',
+        '.....SSCCCCCCCCCCC......',
+        '.....SSCCCCCCCCCCC......',
+        '.......SSCCCCCCC........',
+        '.......S.C...C.C........',
+        '.......S.....C..........',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......SSCCCCCCC........',
+        '.......SSCCECCEC........',
+        '.....SSCCCCCCCCCCC......',
+        '.....SSCCCCCCCCCCC......',
+        '.......SSCCCCCCC........',
+        '.......SSCCCCCCC........',
+        '.......S.C...C.C........',
+        '........S.C.C.C.........',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......SSCCCCCCC........',
+        '.......SSCCECCEC........',
+        '.....SSCCCCCCCCCCC......',
+        '.....SSCCCCCCCCCCC......',
+        '.......SSCCCCCCC........',
+        '.......S.C...C.C........',
+        '.........C.....C........',
+      ]),
+    ];
+
+    const CLAWD_LAPTOP_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '....SSCCCCCCC.........L.',
+        '....SSCCECCCE........AL.',
+        '....SSCCCCCCCCC.....GAL.',
+        '....SSCCCCCCCCCC...AGAL.',
+        '....SSCCCCCCCCCCC..AAAL.',
+        '....SSCCCCCCCCC...KKKLL.',
+        '....S.C...C.C..KKKKKKKK.',
+        '....S.C...C.C..LLLLLLLL.',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '....SSCCCCCCC.........L.',
+        '....SSCCECCCE........GL.',
+        '....SSCCCCCCCCC.....AAL.',
+        '....SSCCCCCCCCCCC..AGAL.',
+        '....SSCCCCCCCCCC...GAAL.',
+        '....SSCCCCCCCCC...KKKLL.',
+        '....S.C...C.C..KKKKKKKK.',
+        '....S.C...C.C..LLLLLLLL.',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '....SSCCCCCCC.........L.',
+        '....SSCCECCCE........AL.',
+        '....SSCCCCCCCCC.....AAL.',
+        '....SSCCCCCCCCCC...GAAL.',
+        '....SSCCCCCCCCCCC..AGAL.',
+        '....SSCCCCCCCCC...KKKLL.',
+        '....S.C...C.C..KKKKKKKK.',
+        '....S.C...C.C..LLLLLLLL.',
+      ]),
+    ];
+
+    const CLAWD_DESKTOP_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '..SSCCCCCCC....TTTTTTT..',
+        '..SSCCECCCE...TBBBBBBT..',
+        '..SSCCCCCCC...TBGGGBBT..',
+        '..SSCCCCCCCC..TBBGGBBT..',
+        '..SSCCCCCCCCC.TBBBBBBT..',
+        '..SSCCCCCCCCC..DDDDDD...',
+        '..S.C..C..C.CKKKKKKKK...',
+        '..S.C..C..C..TTTTTTTT...',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '..SSCCCCCCC....TTTTTTT..',
+        '..SSCCECCCE...TBBBBBBT..',
+        '..SSCCCCCCC...TBBGGBBT..',
+        '..SSCCCCCCCCC.TBGBGGBT..',
+        '..SSCCCCCCCC..TBBBBBBT..',
+        '..SSCCCCCCCC...DDDDDD...',
+        '..S.C..C..C..KKKKKKKK...',
+        '..S.C..C..C..TTTTTTTT...',
+      ]),
+    ];
+
+    const CLAWD_HULA_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '......CCCCCCCCC.........',
+        '......CECCCCCEC.........',
+        '....CCCCCCCCCCCCC.......',
+        '....CCCCCCCCCCCCC.......',
+        '......VVUVVVUVV.........',
+        '.....VVUVVVUVVV.........',
+        '......C.C...C.C.........',
+        '......C.C...C.C.........',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........CCCCCCCCC.......',
+        '........CECCCCCEC.......',
+        '......CCCCCCCCCCCCC.....',
+        '......CCCCCCCCCCCCC.....',
+        '........VVUVVVUVV.......',
+        '........VVVUVVVUV.......',
+        '........C.C...C.C.......',
+        '........C.C...C.C.......',
+      ]),
+    ];
+
+    const CLAWD_WAVE_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '................CC......',
+        '................CC......',
+        '.......CCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.....CCCCCCCCCCC........',
+        '.....CCCCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......C.C...C.C........',
+        '.......C.C...C.C........',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.................CC.....',
+        '................CC......',
+        '.......CCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.....CCCCCCCCCCC........',
+        '.....CCCCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......C.C...C.C........',
+        '.......C.C...C.C........',
+      ]),
+    ];
+
+    const CLAWD_DANCE_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.....CC.................',
+        '.....CCCCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.......CCCCCCCCCCC......',
+        '.......CCCCCCCCCCC......',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '......C..C...C..C.......',
+        '......C..C...C..C.......',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.................CC.....',
+        '.......CCCCCCCCCCC......',
+        '.......CECCCCCEC........',
+        '.....CCCCCCCCCCC........',
+        '.....CCCCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '........C.C.C.C.........',
+        '........C.C.C.C.........',
+        '........................',
+      ]),
+    ];
+
+    const CLAWD_DRAG_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......CCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.....CCCCCCCCCCCCC......',
+        '.....CCCCCCCCCCCCC......',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '......C..C...C..C.......',
+        '.....C....C.C....C......',
+        '........................',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......CCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.....CCCCCCCCCCCCC......',
+        '.....CCCCCCCCCCCCC......',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......C.C...C.C........',
+        '........C.C.C.C.........',
+        '........................',
+      ]),
+    ];
+
+    const CLAWD_PARACHUTE_BODY_FRAMES = [
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......CC.....CC........',
+        '.......CC.....CC........',
+        '.......CCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '......C..C...C..C.......',
+        '......C..C...C..C.......',
+        '........................',
+      ]),
+      parseClawdGrid([
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '.......CC.....CC........',
+        '.......CC.....CC........',
+        '.......CCCCCCCCC........',
+        '.......CECCCCCEC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......CCCCCCCCC........',
+        '.......C.C...C.C........',
+        '........C.C.C.C.........',
+        '........................',
+      ]),
+    ];
+
+    const CLAWD_PARACHUTE_CANOPY = parseClawdGrid([
+      '......CCWWCCCCWWCC......',
+      '....CCWWWWCCCCWWWWCC....',
+      '...CCCWWWWCCCCWWWWCCC...',
+      '..CCCCWWWWCCCCWWWWCCCC..',
+      '..CCCCWWWWCCCCWWWWCCCC..',
+      '..CCCCWWWWCCCCWWWWCCCC..',
+      '...R.....R....R.....R...',
+      '....R....R....R....R....',
+      '.....R...R....R...R.....',
+      '......R..R....R..R......',
+      '.......RR.....RR........',
+    ]);
+
+    const CLAWD_ASLEEP_MATRIX = parseClawdGrid([
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '.......CCCCCCCCC........',
+      '.......CSCCCCCSC........',
+      '.....CCCCCCCCCCCCC......',
+      '.....CCCCCCCCCCCCC......',
+      '.......CCCCCCCCC........',
+      '.......C.C...C.C........',
+    ]);
+
+    const CLAWD_PALETTE = {
+      C: 'currentColor',
+      S: 'var(--clawd-shadow, #be684d)',
+      H: 'var(--clawd-highlight, #eb9678)',
+      E: '#141413',
+      L: '#c8ccd2',
+      K: '#6e737b',
+      G: '#f5c058',
+      A: '#79c8ff',
+      T: '#4aa387',
+      D: '#2c6655',
+      B: '#192723',
+      V: '#5ca63c',
+      U: '#3d7427',
+      W: 'var(--clawd-canopy, #f4f0e6)',
+      R: 'var(--clawd-cord, #9e978d)',
+    };
+
     const CLAWD_STATE_KEYS = {
       IDLE: 'clawd.state.idle',
+      WALKING: 'clawd.state.walking',
       THINKING: 'clawd.state.thinking',
       WORKING: 'clawd.state.working',
       WAITING: 'clawd.state.waiting',
       ASLEEP: 'clawd.state.asleep',
       ERROR: 'clawd.state.error',
       INTERACT_JUMP: 'clawd.state.interact',
+      DRAGGING: 'clawd.state.dragging',
+      FALLING: 'clawd.state.falling',
+      PARACHUTE: 'clawd.state.parachute',
+      LAPTOP: 'clawd.state.laptop',
+      DESKTOP: 'clawd.state.desktop',
+      HULA: 'clawd.state.hula',
+      WAVE: 'clawd.state.wave',
+      DANCE: 'clawd.state.dance',
     };
     const CLAWD_SELECT_SESSIONS = state => state;
     const CLAWD_SELECT_STATUS = state => state;
@@ -330,55 +912,60 @@ window.__ModuleLoader__.load({
       return matrix.map(row => [...row]);
     }
 
-    function generateClawdFrame(state, tick, isBlinking) {
-      const frame = cloneClawdMatrix(CLAWD_BASE_MATRIX);
-      // The state table keeps IDLE's breathing rhythm during THINKING.
-      const shouldSquash = ((state === 'IDLE' || state === 'THINKING') && tick % 2 === 1)
-        || state === 'ASLEEP'
-        || (state === 'INTERACT_JUMP' && tick === 0);
+    function nextClawdAction(current) {
+      if (!current) return CLAWD_ACTIONS[0];
+      const idx = CLAWD_ACTIONS.indexOf(current);
+      if (idx < 0 || idx === CLAWD_ACTIONS.length - 1) return null;
+      return CLAWD_ACTIONS[idx + 1];
+    }
 
-      if (shouldSquash) {
-        const squashed = Array.from({ length: 6 }, () => Array(18).fill(0));
-        for (let y = 0; y <= 3; y += 1) squashed[y + 1] = [...CLAWD_BASE_MATRIX[y]];
-        squashed[4][4] = 1;
-        squashed[4][6] = 1;
-        squashed[4][11] = 1;
-        squashed[4][13] = 1;
-        for (let y = 0; y < 6; y += 1) frame[y] = squashed[y];
+    function classifyClawdDrop(dropHeight) {
+      if (dropHeight >= CLAWD_PARACHUTE_HEIGHT) return 'parachuting';
+      if (dropHeight > 10) return 'falling';
+      return 'perched';
+    }
+
+    function generateClawdFrame(state, tick, isBlinking) {
+      let source = CLAWD_BASE_MATRIX;
+      if (state === 'ASLEEP') {
+        source = CLAWD_ASLEEP_MATRIX;
+      } else if (state === 'PARACHUTE') {
+        source = CLAWD_PARACHUTE_BODY_FRAMES[Math.abs(tick) % CLAWD_PARACHUTE_BODY_FRAMES.length];
+      } else if (state === 'DRAGGING' || state === 'FALLING') {
+        source = CLAWD_DRAG_FRAMES[Math.abs(tick) % CLAWD_DRAG_FRAMES.length];
+      } else if (state === 'INTERACT_JUMP') {
+        const phase = Math.min(3, Math.max(0, tick));
+        if (phase === 0 || phase === 3) source = CLAWD_SQUASH_MATRIX;
+        else source = CLAWD_JUMP_AIR_MATRIX;
+      } else if (state === 'LAPTOP' || state === 'WORKING') {
+        source = CLAWD_LAPTOP_FRAMES[Math.abs(tick) % CLAWD_LAPTOP_FRAMES.length];
+      } else if (state === 'DESKTOP') {
+        source = CLAWD_DESKTOP_FRAMES[Math.abs(tick) % CLAWD_DESKTOP_FRAMES.length];
+      } else if (state === 'HULA') {
+        source = CLAWD_HULA_FRAMES[Math.abs(tick) % CLAWD_HULA_FRAMES.length];
+      } else if (state === 'WAVE' || state === 'WAITING') {
+        source = CLAWD_WAVE_FRAMES[Math.abs(tick) % CLAWD_WAVE_FRAMES.length];
+      } else if (state === 'DANCE') {
+        source = CLAWD_DANCE_FRAMES[Math.abs(tick) % CLAWD_DANCE_FRAMES.length];
+      } else if (state === 'WALKING') {
+        source = CLAWD_WALK_FRAMES[Math.abs(tick) % CLAWD_WALK_FRAMES.length];
+      } else if ((state === 'IDLE' || state === 'THINKING') && tick % 2 === 1) {
+        source = CLAWD_SQUASH_MATRIX;
       }
 
-      if (state === 'WORKING') {
-        const phase = tick % 4;
-        if (phase === 1) {
-          frame[4][4] = 0; frame[5][4] = 1;
-          frame[4][13] = 0; frame[5][13] = 1;
-        } else if (phase === 3) {
-          frame[4][6] = 0; frame[5][6] = 1;
-          frame[4][11] = 0; frame[5][11] = 1;
+      const frame = cloneClawdMatrix(source);
+      if (isBlinking && state !== 'ASLEEP') {
+        for (let y = 0; y < frame.length; y += 1) {
+          for (let x = 0; x < frame[y].length; x += 1) {
+            if (frame[y][x] === 'E') frame[y][x] = 'S';
+          }
         }
       }
-
-      if (state === 'INTERACT_JUMP' && (tick === 1 || tick === 2)) {
-        frame[2][1] = 0; frame[1][1] = 1;
-        frame[2][16] = 0; frame[1][16] = 1;
-      }
-
-      const eyeRow = shouldSquash ? 2 : 1;
-      if (state === 'ASLEEP' || isBlinking) {
-        frame[eyeRow][5] = 1;
-        frame[eyeRow][12] = 1;
-      } else {
-        frame[eyeRow][5] = 0;
-        frame[eyeRow][12] = 0;
-      }
-
       return frame;
     }
 
     function clawdMotionFor(state) {
-      if (state === 'WORKING') return { allowed: true, min: 55, max: 95 };
-      if (state === 'THINKING') return { allowed: true, min: 18, max: 32 };
-      if (state === 'IDLE') return { allowed: true, min: 22, max: 44 };
+      if (state === 'IDLE' || state === 'WALKING') return { allowed: true, min: 26, max: 46 };
       return { allowed: false, min: 0, max: 0 };
     }
 
@@ -398,9 +985,15 @@ window.__ModuleLoader__.load({
       const [asleep, setAsleep] = React.useState(false);
       const [jumpAt, setJumpAt] = React.useState(0);
       const [errorFlash, setErrorFlash] = React.useState(null);
+      const [pinnedAction, setPinnedAction] = React.useState(null);
+      const [physicsMode, setPhysicsMode] = React.useState('perched');
+      const [walking, setWalking] = React.useState(false);
+      const [facing, setFacing] = React.useState(1);
       const lastErrorRef = React.useRef({ sessionId: null, loaded: false, seq: 0 });
       const animationStartRef = React.useRef(performance.now());
       const previousStateRef = React.useRef('');
+      const physicsModeRef = React.useRef('perched');
+      physicsModeRef.current = physicsMode;
 
       const view = React.useMemo(() => {
         const byId = sessionList?.byId;
@@ -431,7 +1024,7 @@ window.__ModuleLoader__.load({
       const projectionErrorTool = typeof projection?.errorTool === 'string' && projection.errorTool
         ? projection.errorTool
         : null;
-      const activeNow = Boolean(waiting || running || phase === 'working' || phase === 'thinking');
+      const activeNow = Boolean(waiting || running || phase === 'working' || phase === 'thinking' || pinnedAction);
 
       React.useEffect(() => {
         if (activeNow) {
@@ -475,6 +1068,15 @@ window.__ModuleLoader__.load({
         setJumpAt(performance.now());
       }, []);
 
+      const cancelJump = React.useCallback(() => {
+        setJumpAt(0);
+      }, []);
+
+      const cycleAction = React.useCallback(() => {
+        setJumpAt(0);
+        setPinnedAction(current => nextClawdAction(current));
+      }, []);
+
       React.useEffect(() => {
         if (!jumpAt) return undefined;
         const timer = setTimeout(() => setJumpAt(0), CLAWD_INTERACT_MS);
@@ -482,30 +1084,41 @@ window.__ModuleLoader__.load({
       }, [jumpAt]);
 
       let effectiveState = 'IDLE';
-      if (jumpAt) effectiveState = 'INTERACT_JUMP';
+      if (physicsMode === 'parachuting') effectiveState = 'PARACHUTE';
+      else if (physicsMode === 'dragging') effectiveState = 'DRAGGING';
+      else if (physicsMode === 'falling') effectiveState = 'FALLING';
+      else if (jumpAt) effectiveState = 'INTERACT_JUMP';
       else if (errorFlash) effectiveState = 'ERROR';
       else if (waiting) effectiveState = 'WAITING';
+      else if (pinnedAction) effectiveState = pinnedAction;
       else if (phase === 'working') effectiveState = 'WORKING';
       else if (phase === 'thinking' || running) effectiveState = 'THINKING';
       else if (asleep) effectiveState = 'ASLEEP';
+      else if (walking) effectiveState = 'WALKING';
       stateRef.current = effectiveState;
 
       React.useEffect(() => {
         if (reducedMotion) return undefined;
         const period = effectiveState === 'THINKING' ? 120
-          : effectiveState === 'WORKING' ? 160
-            : effectiveState === 'ERROR' ? 75
-              : effectiveState === 'INTERACT_JUMP' ? 105
-                : effectiveState === 'ASLEEP' ? 900
-                  : effectiveState === 'IDLE' ? 700
-                    : 0;
+          : effectiveState === 'WALKING' ? 150
+            : effectiveState === 'LAPTOP' || effectiveState === 'WORKING' ? 190
+              : effectiveState === 'DESKTOP' ? 280
+                : effectiveState === 'HULA' || effectiveState === 'DANCE' ? 220
+                  : effectiveState === 'WAVE' || effectiveState === 'WAITING' ? 240
+                    : effectiveState === 'DRAGGING' || effectiveState === 'FALLING' ? 130
+                      : effectiveState === 'PARACHUTE' ? 260
+                        : effectiveState === 'ERROR' ? 75
+                          : effectiveState === 'INTERACT_JUMP' ? 115
+                            : effectiveState === 'ASLEEP' ? 900
+                              : effectiveState === 'IDLE' ? 700
+                                : 0;
         if (!period) return undefined;
         const timer = setInterval(() => setFrameNow(performance.now()), period);
         return () => clearInterval(timer);
       }, [effectiveState, reducedMotion]);
 
       React.useEffect(() => {
-        if (reducedMotion || (effectiveState !== 'IDLE' && effectiveState !== 'WAITING')) {
+        if (reducedMotion || (effectiveState !== 'IDLE' && effectiveState !== 'WAITING' && effectiveState !== 'THINKING')) {
           setBlinking(false);
           return undefined;
         }
@@ -520,8 +1133,8 @@ window.__ModuleLoader__.load({
               if (cancelled) return;
               setBlinking(false);
               schedule();
-            }, 120);
-          }, 3000 + Math.random() * 2000);
+            }, 130);
+          }, 2800 + Math.random() * 2400);
         };
         schedule();
         return () => {
@@ -541,24 +1154,34 @@ window.__ModuleLoader__.load({
       let spinnerIndex = 0;
       let sleepChar = 'z';
       let shakeOffset = 0;
-      let jumpOffset = 0;
       if (effectiveState === 'IDLE') {
         tick = Math.floor(elapsed / 700);
         isBlinking = blinking && !reducedMotion;
+      } else if (effectiveState === 'WALKING') {
+        tick = Math.floor(elapsed / 150);
       } else if (effectiveState === 'THINKING') {
         tick = Math.floor(elapsed / 700);
-        spinnerIndex = Math.floor(elapsed / 120) % CLAWD_THINKING_FRAMES.length;
-      } else if (effectiveState === 'WORKING') {
-        tick = Math.floor(elapsed / 160);
-      } else if (effectiveState === 'WAITING') {
         isBlinking = blinking && !reducedMotion;
+        spinnerIndex = Math.floor(elapsed / 120) % CLAWD_THINKING_FRAMES.length;
+      } else if (effectiveState === 'WORKING' || effectiveState === 'LAPTOP') {
+        tick = Math.floor(elapsed / 190);
+      } else if (effectiveState === 'DESKTOP') {
+        tick = Math.floor(elapsed / 280);
+      } else if (effectiveState === 'HULA' || effectiveState === 'DANCE') {
+        tick = Math.floor(elapsed / 220);
+      } else if (effectiveState === 'WAVE' || effectiveState === 'WAITING') {
+        tick = Math.floor(elapsed / 240);
+        isBlinking = blinking && !reducedMotion;
+      } else if (effectiveState === 'DRAGGING' || effectiveState === 'FALLING') {
+        tick = Math.floor(elapsed / 130);
+      } else if (effectiveState === 'PARACHUTE') {
+        tick = Math.floor(elapsed / 260);
       } else if (effectiveState === 'ASLEEP') {
         sleepChar = Math.floor(elapsed / 900) % 2 === 0 ? 'z' : 'Z';
       } else if (effectiveState === 'ERROR') {
         shakeOffset = CLAWD_ERROR_OFFSETS[Math.min(4, Math.floor(elapsed / 75))];
       } else if (effectiveState === 'INTERACT_JUMP') {
-        tick = Math.min(3, Math.floor(elapsed / 105));
-        jumpOffset = tick === 1 || tick === 2 ? -CLAWD_PIXEL : 0;
+        tick = Math.min(3, Math.floor(elapsed / 115));
       }
 
       const matrix = generateClawdFrame(effectiveState, tick, isBlinking);
@@ -569,9 +1192,8 @@ window.__ModuleLoader__.load({
       const stateLine = toolLabel ? `${stateLabel} · ${toolLabel}` : stateLabel;
       const actionHint = t('clawd.action');
       const ariaLabel = `${t('clawd.label')} — ${stateLine}. ${actionHint}`;
-      let svgStyle;
-      if (shakeOffset) svgStyle = { transform: `translateX(${shakeOffset}px)` };
-      else if (jumpOffset) svgStyle = { transform: `translateY(${jumpOffset}px)` };
+      const shouldMirror = effectiveState === 'WALKING' && facing < 0;
+      const svgStyle = shakeOffset ? { transform: `translateX(${shakeOffset}px)` } : undefined;
 
       React.useEffect(() => {
         const pet = petRef.current;
@@ -582,9 +1204,13 @@ window.__ModuleLoader__.load({
         let lastTime = performance.now();
         let x = 0;
         let y = 0;
-        let target = null;
-        let nextMoveAt = lastTime + 1200;
-        let speed = 0;
+        let vy = 0;
+        let tilt = 0;
+        let chuteTime = 0;
+        let perchRatio = 0.92;
+        let targetX = null;
+        let nextMoveAt = lastTime + 2200;
+        let speed = 34;
         let hovered = false;
         let focused = false;
         let dragging = false;
@@ -593,17 +1219,55 @@ window.__ModuleLoader__.load({
         let dragStartY = 0;
         let dragOffsetX = 0;
         let dragOffsetY = 0;
+        let lastDragX = 0;
+        let lastDragTime = 0;
+        let lastClickAt = 0;
+        let mode = 'perched';
+        let isWalkingNow = false;
+        let facingDir = 1;
         const hintSize = { width: 0, height: 0 };
         let hintObserver = null;
-        let box = { minX: 7, minY: 8, maxX: 7, maxY: 8 };
 
-        function bounds() {
-          const top = detectDesktopPlatform(document) ? 48 : 8;
-          const minX = 7;
-          const minY = top;
-          const maxX = Math.max(minX, window.innerWidth - CLAWD_WIDTH - CLAWD_SPINNER_RESERVE - 7);
-          const maxY = Math.max(minY, window.innerHeight - CLAWD_HEIGHT - 7);
-          return { minX, minY, maxX, maxY };
+        function setMode(next) {
+          if (mode === next) return;
+          mode = next;
+          physicsModeRef.current = next;
+          setPhysicsMode(next);
+        }
+
+        function setWalkingState(next) {
+          if (isWalkingNow === next) return;
+          isWalkingNow = next;
+          setWalking(next);
+        }
+
+        function setFacingState(next) {
+          if (facingDir === next) return;
+          facingDir = next;
+          setFacing(next);
+        }
+
+        function measurePerch() {
+          const topSafe = detectDesktopPlatform(document) ? 46 : 8;
+          const card = document.querySelector('[data-composer-card]') || document.querySelector('.GRgSLq_card');
+          if (card) {
+            const rect = card.getBoundingClientRect();
+            if (rect.width >= 160 && rect.height >= 40 && rect.bottom > topSafe && rect.top < window.innerHeight + 20) {
+              const minX = Math.max(8, rect.left + 12);
+              const maxX = Math.max(minX, Math.min(window.innerWidth - CLAWD_WIDTH - 8, rect.right - CLAWD_WIDTH - 12));
+              const perchY = Math.max(topSafe, Math.min(window.innerHeight - CLAWD_HEIGHT - 4, rect.top - CLAWD_HEIGHT + 1));
+              return { minX, maxX, perchY, topSafe, anchored: true };
+            }
+          }
+          const minX = 12;
+          const maxX = Math.max(minX, window.innerWidth - CLAWD_WIDTH - 18);
+          const perchY = Math.max(topSafe, window.innerHeight - CLAWD_HEIGHT - 12);
+          return { minX, maxX, perchY, topSafe, anchored: false };
+        }
+
+        function updateRatio(perch) {
+          const span = Math.max(1, perch.maxX - perch.minX);
+          perchRatio = Math.min(1, Math.max(0, (x - perch.minX) / span));
         }
 
         function measureHint() {
@@ -617,7 +1281,7 @@ window.__ModuleLoader__.load({
           if (!hintSize.width || !hintSize.height) return;
           const minTop = (detectDesktopPlatform(document) ? 48 : 4) + 4;
           let left = x + CLAWD_WIDTH / 2 - hintSize.width / 2;
-          let top = y - hintSize.height - 8;
+          let top = y + 14 - hintSize.height;
           if (top < minTop) {
             top = y + CLAWD_HEIGHT + 8;
             if (top + hintSize.height > window.innerHeight - 4) {
@@ -630,16 +1294,17 @@ window.__ModuleLoader__.load({
         }
 
         function refreshHint() {
-          const mode = !dragging && (hovered || focused) ? 'visible' : 'hidden';
-          if (hint.dataset.mode !== mode) hint.dataset.mode = mode;
-          if (mode === 'visible') {
+          const visible = mode === 'perched' && !dragging && (hovered || focused) ? 'visible' : 'hidden';
+          if (hint.dataset.mode !== visible) hint.dataset.mode = visible;
+          if (visible === 'visible') {
             measureHint();
             positionHint();
           }
         }
 
         function applyPosition() {
-          pet.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          const rot = Math.abs(tilt) > 0.1 ? ` rotate(${tilt.toFixed(1)}deg)` : '';
+          pet.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${rot}`;
           if (hint.dataset.mode !== 'hidden') positionHint();
         }
 
@@ -660,11 +1325,14 @@ window.__ModuleLoader__.load({
           hovered = true;
           dragStartX = event.clientX;
           dragStartY = event.clientY;
+          lastDragX = event.clientX;
+          lastDragTime = performance.now();
           const rect = pet.getBoundingClientRect();
           dragOffsetX = event.clientX - rect.left;
           dragOffsetY = event.clientY - rect.top;
-          target = null;
-          nextMoveAt = performance.now() + 450;
+          targetX = null;
+          setWalkingState(false);
+          nextMoveAt = performance.now() + 900;
           pet.classList.add('is-dragging');
           try {
             pet.setPointerCapture(event.pointerId);
@@ -680,9 +1348,18 @@ window.__ModuleLoader__.load({
           if (!dragMoved) {
             if (Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY) <= 4) return;
             dragMoved = true;
+            setMode('dragging');
+            refreshHint();
           }
-          x = Math.min(Math.max(event.clientX - dragOffsetX, box.minX), box.maxX);
-          y = Math.min(Math.max(event.clientY - dragOffsetY, box.minY), box.maxY);
+          const now = performance.now();
+          const dtDrag = Math.max(8, now - lastDragTime);
+          const vxDrag = ((event.clientX - lastDragX) / dtDrag) * 1000;
+          lastDragX = event.clientX;
+          lastDragTime = now;
+          tilt = Math.max(-14, Math.min(14, vxDrag * 0.015));
+          const topSafe = detectDesktopPlatform(document) ? 44 : 6;
+          x = Math.min(Math.max(event.clientX - dragOffsetX, 4), Math.max(4, window.innerWidth - CLAWD_WIDTH - 4));
+          y = Math.min(Math.max(event.clientY - dragOffsetY, topSafe), Math.max(topSafe, window.innerHeight - CLAWD_HEIGHT - 4));
           applyPosition();
         }
 
@@ -695,14 +1372,46 @@ window.__ModuleLoader__.load({
             // The browser may already have released the capture.
           }
           pet.classList.remove('is-dragging');
-          const rect = pet.getBoundingClientRect();
+          const hitTarget = pet.querySelector('.claude-code-clawd__hit') || pet;
+          const rect = hitTarget.getBoundingClientRect();
           hovered = Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
             ? event.clientX >= rect.left && event.clientX <= rect.right
               && event.clientY >= rect.top && event.clientY <= rect.bottom
             : false;
-          target = null;
-          nextMoveAt = performance.now() + 650 + Math.random() * 900;
-          if (!dragMoved && allowClick) triggerJump();
+          targetX = null;
+          nextMoveAt = performance.now() + 1800 + Math.random() * 2000;
+
+          if (!dragMoved && allowClick) {
+            const now = performance.now();
+            if (now - lastClickAt <= CLAWD_DBLCLICK_MS) {
+              lastClickAt = 0;
+              cancelJump();
+              cycleAction();
+            } else {
+              lastClickAt = now;
+              triggerJump();
+            }
+          } else if (dragMoved) {
+            const perch = measurePerch();
+            const dropHeight = perch.perchY - y;
+            const nextMode = reducedMotionRef.current ? 'perched' : classifyClawdDrop(dropHeight);
+            if (nextMode === 'parachuting') {
+              vy = 22;
+              chuteTime = 0;
+              setMode('parachuting');
+            } else if (nextMode === 'falling') {
+              vy = 40;
+              tilt = 0;
+              setMode('falling');
+            } else {
+              x = Math.min(Math.max(x, perch.minX), perch.maxX);
+              y = perch.perchY;
+              tilt = 0;
+              updateRatio(perch);
+              setMode('perched');
+              applyPosition();
+            }
+          }
           refreshHint();
         }
 
@@ -724,14 +1433,25 @@ window.__ModuleLoader__.load({
           if (dragging) {
             dragging = false;
             pet.classList.remove('is-dragging');
-            target = null;
-            nextMoveAt = performance.now() + 650;
+            const perch = measurePerch();
+            x = Math.min(Math.max(x, perch.minX), perch.maxX);
+            y = perch.perchY;
+            tilt = 0;
+            updateRatio(perch);
+            setMode('perched');
+            applyPosition();
           }
           refreshHint();
         }
 
         function onKeyDown(event) {
           if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.code === 'KeyA' || (event.shiftKey && event.code === 'Enter')) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) cycleAction();
+            return;
+          }
           if (event.code !== 'Enter' && event.code !== 'Space') return;
           event.preventDefault();
           event.stopPropagation();
@@ -739,12 +1459,14 @@ window.__ModuleLoader__.load({
         }
 
         function onResize() {
-          box = bounds();
-          x = Math.min(Math.max(x, box.minX), box.maxX);
-          y = Math.min(Math.max(y, box.minY), box.maxY);
-          if (target) {
-            target.x = Math.min(Math.max(target.x, box.minX), box.maxX);
-            target.y = Math.min(Math.max(target.y, box.minY), box.maxY);
+          const perch = measurePerch();
+          if (mode === 'perched') {
+            x = perch.minX + perchRatio * Math.max(0, perch.maxX - perch.minX);
+            y = perch.perchY;
+            targetX = null;
+          } else {
+            x = Math.min(Math.max(x, 4), Math.max(4, window.innerWidth - CLAWD_WIDTH - 4));
+            y = Math.min(Math.max(y, perch.topSafe), Math.max(perch.topSafe, window.innerHeight - CLAWD_HEIGHT - 4));
           }
           if (hint.dataset.mode === 'visible') {
             measureHint();
@@ -754,40 +1476,108 @@ window.__ModuleLoader__.load({
         }
 
         function frame(now) {
-          const dt = Math.min(now - lastTime, 64);
+          const dtMs = Math.min(now - lastTime, 64);
+          const dt = dtMs / 1000;
           lastTime = now;
-          const motion = clawdMotionFor(stateRef.current);
-          if (!motion.allowed) {
-            target = null;
-            nextMoveAt = now + 500;
-          } else if (!reducedMotionRef.current && !dragging && !hovered && !focused) {
-            if (!target && now >= nextMoveAt) {
-              const rangeX = Math.max(0, box.maxX - box.minX);
-              const rangeY = Math.max(0, box.maxY - box.minY);
-              target = {
-                x: box.minX + Math.random() * rangeX,
-                y: box.minY + Math.random() * rangeY,
-              };
-              speed = motion.min + Math.random() * (motion.max - motion.min);
+          const perch = measurePerch();
+
+          if (mode === 'dragging') {
+            tilt *= Math.pow(0.05, dt);
+            applyPosition();
+          } else if (mode === 'parachuting') {
+            chuteTime += dt;
+            vy = Math.min(CLAWD_PARACHUTE_SPEED, vy + 220 * dt);
+            const swayVx = Math.sin(chuteTime * 3.1) * 34;
+            let steerVx = 0;
+            if (x < perch.minX) steerVx = Math.min(90, (perch.minX - x) * 1.8);
+            else if (x > perch.maxX) steerVx = -Math.min(90, (x - perch.maxX) * 1.8);
+            x += (swayVx + steerVx) * dt;
+            x = Math.min(Math.max(x, 4), Math.max(4, window.innerWidth - CLAWD_WIDTH - 4));
+            y += vy * dt;
+            tilt = Math.sin(chuteTime * 3.1) * 11;
+            if (y >= perch.perchY) {
+              y = perch.perchY;
+              x = Math.min(Math.max(x, perch.minX), perch.maxX);
+              vy = 0;
+              tilt = 0;
+              updateRatio(perch);
+              setMode('perched');
+              nextMoveAt = now + 1800 + Math.random() * 1800;
+              refreshHint();
             }
-            if (target) {
-              const dx = target.x - x;
-              const dy = target.y - y;
-              const distance = Math.hypot(dx, dy);
-              const step = (speed * dt) / 1000;
-              if (distance <= step + 0.5) {
-                x = target.x;
-                y = target.y;
-                target = null;
-                applyPosition();
-                nextMoveAt = now + 650 + Math.random() * 1800;
-              } else {
-                x += (dx / distance) * step;
-                y += (dy / distance) * step;
-                applyPosition();
+            applyPosition();
+          } else if (mode === 'falling') {
+            vy += 1200 * dt;
+            y += vy * dt;
+            if (x < perch.minX) x = Math.min(perch.minX, x + 220 * dt);
+            else if (x > perch.maxX) x = Math.max(perch.maxX, x - 220 * dt);
+            tilt = 0;
+            if (y >= perch.perchY) {
+              y = perch.perchY;
+              x = Math.min(Math.max(x, perch.minX), perch.maxX);
+              vy = 0;
+              updateRatio(perch);
+              setMode('perched');
+              nextMoveAt = now + 1400 + Math.random() * 1800;
+              refreshHint();
+            }
+            applyPosition();
+          } else {
+            // Perched on top of the composer card (or floor fallback).
+            const clampedX = Math.min(Math.max(x, perch.minX), perch.maxX);
+            if (Math.abs(clampedX - x) > 0.5) x = clampedX;
+            const dyPerch = perch.perchY - y;
+            if (!reducedMotionRef.current && dyPerch >= CLAWD_PARACHUTE_HEIGHT) {
+              // Composer jumped downward (e.g. Hero -> bottom docked chat): parachute down!
+              vy = 20;
+              chuteTime = 0;
+              targetX = null;
+              setWalkingState(false);
+              setMode('parachuting');
+              applyPosition();
+              raf = requestAnimationFrame(frame);
+              return;
+            }
+            if (Math.abs(dyPerch) > 0.5) {
+              y += Math.abs(dyPerch) < 2 || reducedMotionRef.current ? dyPerch : dyPerch * Math.min(1, dt * 16);
+            }
+            tilt = 0;
+
+            const motion = clawdMotionFor(stateRef.current);
+            if (!motion.allowed || reducedMotionRef.current || hovered || focused) {
+              targetX = null;
+              setWalkingState(false);
+              if (!motion.allowed) nextMoveAt = now + 1000;
+            } else {
+              const span = perch.maxX - perch.minX;
+              if (targetX === null && now >= nextMoveAt && span > 40) {
+                const candidate = perch.minX + Math.random() * span;
+                if (Math.abs(candidate - x) >= 24) {
+                  targetX = candidate;
+                  speed = motion.min + Math.random() * (motion.max - motion.min);
+                  setFacingState(targetX >= x ? 1 : -1);
+                  setWalkingState(true);
+                } else {
+                  nextMoveAt = now + 1400;
+                }
+              }
+              if (targetX !== null) {
+                const dx = targetX - x;
+                const step = speed * dt;
+                if (Math.abs(dx) <= step + 0.5) {
+                  x = targetX;
+                  targetX = null;
+                  setWalkingState(false);
+                  nextMoveAt = now + 2200 + Math.random() * 3000;
+                } else {
+                  x += Math.sign(dx) * step;
+                }
               }
             }
+            updateRatio(perch);
+            applyPosition();
           }
+
           raf = requestAnimationFrame(frame);
         }
 
@@ -810,9 +1600,9 @@ window.__ModuleLoader__.load({
           hintObserver.observe(hint);
         }
 
-        box = bounds();
-        x = Math.max(box.minX, box.maxX - 22);
-        y = Math.max(box.minY, box.minY + (box.maxY - box.minY) * 0.78);
+        const initialPerch = measurePerch();
+        x = initialPerch.minX + perchRatio * Math.max(0, initialPerch.maxX - initialPerch.minX);
+        y = initialPerch.perchY;
         pet.dataset.ready = 'true';
         applyPosition();
         refreshHint();
@@ -833,22 +1623,36 @@ window.__ModuleLoader__.load({
           pet.removeEventListener('keydown', onKeyDown);
           if (hintObserver) hintObserver.disconnect();
         };
-      }, [triggerJump]);
+      }, [triggerJump, cancelJump, cycleAction]);
 
       const pixels = [];
-      for (let y = 0; y < matrix.length; y += 1) {
-        for (let x = 0; x < matrix[y].length; x += 1) {
-          if (matrix[y][x] === 1) {
+      for (let py = 0; py < matrix.length; py += 1) {
+        for (let px = 0; px < matrix[py].length; px += 1) {
+          const code = matrix[py][px];
+          if (code !== '.') {
             pixels.push(h('rect', {
-              key: `${y}-${x}`,
-              x: x * CLAWD_PIXEL,
-              y: y * CLAWD_PIXEL,
+              key: `${py}-${px}`,
+              x: px * CLAWD_PIXEL,
+              y: py * CLAWD_PIXEL,
               width: CLAWD_PIXEL,
               height: CLAWD_PIXEL,
+              fill: CLAWD_PALETTE[code] || 'currentColor',
             }));
           }
         }
       }
+
+      const chutePixels = effectiveState === 'PARACHUTE'
+        ? CLAWD_PARACHUTE_CANOPY.flatMap((row, py) =>
+            row.map((code, px) => (code === '.' ? null : h('rect', {
+              key: `c-${py}-${px}`,
+              x: px * CLAWD_PIXEL,
+              y: py * CLAWD_PIXEL,
+              width: CLAWD_PIXEL,
+              height: CLAWD_PIXEL,
+              fill: CLAWD_PALETTE[code] || 'currentColor',
+            }))).filter(Boolean))
+        : null;
 
       return h('div', {
         className: 'claude-code-clawd-layer',
@@ -859,20 +1663,34 @@ window.__ModuleLoader__.load({
           className: 'claude-code-clawd',
           ref: petRef,
           'data-state': effectiveState,
+          'data-physics': physicsMode,
           tabIndex: 0,
           'aria-label': ariaLabel,
         },
+          h('span', { className: 'claude-code-clawd__hit', 'aria-hidden': 'true' }),
+          chutePixels
+            ? h('svg', {
+                className: 'claude-code-clawd__chute',
+                width: CLAWD_WIDTH,
+                height: CLAWD_CHUTE_HEIGHT,
+                viewBox: `0 0 ${CLAWD_WIDTH} ${CLAWD_CHUTE_HEIGHT}`,
+                shapeRendering: 'crispEdges',
+                'aria-hidden': 'true',
+                focusable: 'false',
+              }, chutePixels)
+            : null,
           h('svg', {
             className: 'claude-code-clawd__svg',
             width: CLAWD_WIDTH,
             height: CLAWD_HEIGHT,
             viewBox: `0 0 ${CLAWD_WIDTH} ${CLAWD_HEIGHT}`,
             shapeRendering: 'crispEdges',
-            fill: 'currentColor',
             style: svgStyle,
             'aria-hidden': 'true',
             focusable: 'false',
-          }, pixels),
+          }, shouldMirror
+            ? h('g', { transform: `translate(${CLAWD_WIDTH} 0) scale(-1 1)` }, pixels)
+            : pixels),
           effectiveState === 'THINKING'
             ? h('span', {
                 className: 'claude-code-clawd__spinner',

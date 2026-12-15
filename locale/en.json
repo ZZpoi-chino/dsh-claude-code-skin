@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Claude Code Desktop skin",
-    "description": "Windows-first Claude Code Desktop-style skin for DeepSeek Harness: Claude Spark, live greeting, interactive 18×6 Clawd and a Claude-style thinking spinner.",
+    "description": "Windows-first Claude Code Desktop-style skin for DeepSeek Harness: Claude Spark, time & scene-aware greeting, composer-perched interactive pixel Clawd (drag, double-click laptop/actions, parachute drop) and Claude-style thinking spinner.",
     "detail": "docs/DETAIL.md"
   }
 }

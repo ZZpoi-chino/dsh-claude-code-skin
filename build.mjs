@@ -111,4 +111,4 @@ fs.mkdirSync(outDir, { recursive: true })
 fs.writeFileSync(path.join(outDir, 'client.js'), client)
 const fontNote = publicBuild ? 'public fallback, no private fonts' : `${fontFaces.length} font faces`
 const logoNote = usingPrivateSpark ? 'private Claude Spark logo' : 'CC0 Simple Icons fallback logo'
-console.log(`built ${path.relative(root, path.join(outDir, 'client.js'))} (${Buffer.byteLength(client)} bytes, ${fontNote}; ${logoNote}; programmatic 18x6 Clawd)`)
+console.log(`built ${path.relative(root, path.join(outDir, 'client.js'))} (${Buffer.byteLength(client)} bytes, ${fontNote}; ${logoNote}; programmatic 24x16 Clawd)`)
