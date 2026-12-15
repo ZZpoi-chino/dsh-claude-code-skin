@@ -16,10 +16,13 @@ window.__ModuleLoader__.load({
         'panel.library': '您的资料库',
         'panel.explore': '探索',
         'newSession.label': '新建会话',
+        'newSession.chatLabel': '新建',
         'topbar.newSession': '新建会话',
+        'sidebar.pinned': '已置顶',
         'sidebar.recent': '最近使用',
         'sidebar.recentSearch': '搜索最近使用的会话',
         'sidebar.recentEmpty': '还没有最近使用的会话',
+        'sidebar.viewAll': '查看全部',
         'greeting.weekday.0': '周日快乐',
         'greeting.weekday.1': '周一快乐',
         'greeting.weekday.2': '周二快乐',
@@ -30,6 +33,10 @@ window.__ModuleLoader__.load({
         'greeting.night': '您好，夜猫子',
         'greeting.afternoon': '下午好',
         'greeting.evening': '晚上好',
+        'greeting.code.morning': '开始今天的构建',
+        'greeting.code.afternoon': '继续推进代码',
+        'greeting.code.evening': '今晚交付点什么',
+        'greeting.code.night': '夜深了，专注编码',
         'clawd.label': 'Clawd',
         'clawd.action': '点击跳一下',
         'clawd.state.idle': '空闲',
@@ -40,6 +47,7 @@ window.__ModuleLoader__.load({
         'clawd.state.error': '出错了',
         'clawd.state.interact': '互动中',
         'placeholder.hero': '今天我能为您做些什么？',
+        'placeholder.code': '描述要构建的功能、修复的问题或重构的思路…',
         'search.title': '搜索',
         'search.placeholder': '搜索您的会话…',
         'search.empty': '没有找到匹配的会话',
@@ -62,6 +70,7 @@ window.__ModuleLoader__.load({
         'topbar.sidebar': '切换侧边栏',
         'topbar.back': '后退',
         'topbar.forward': '前进',
+        'topbar.chat': '对话',
         'topbar.search': '搜索',
         'topbar.code': '代码',
         'topbar.panels': '导航面板',
@@ -73,10 +82,13 @@ window.__ModuleLoader__.load({
         'panel.library': 'Library',
         'panel.explore': 'Explore',
         'newSession.label': 'New conversation',
+        'newSession.chatLabel': 'New chat',
         'topbar.newSession': 'New session',
+        'sidebar.pinned': 'Pinned',
         'sidebar.recent': 'Recent',
         'sidebar.recentSearch': 'Search recent sessions',
         'sidebar.recentEmpty': 'No recent sessions yet',
+        'sidebar.viewAll': 'View all',
         'greeting.weekday.0': 'Happy Sunday',
         'greeting.weekday.1': 'Happy Monday',
         'greeting.weekday.2': 'Happy Tuesday',
@@ -87,6 +99,10 @@ window.__ModuleLoader__.load({
         'greeting.night': 'Hello, night owl',
         'greeting.afternoon': 'Good afternoon',
         'greeting.evening': 'Good evening',
+        'greeting.code.morning': 'Ready to build',
+        'greeting.code.afternoon': 'Back in the flow',
+        'greeting.code.evening': 'Shipping tonight',
+        'greeting.code.night': 'Late-night coding',
         'clawd.label': 'Clawd',
         'clawd.action': 'Click to jump',
         'clawd.state.idle': 'Idle',
@@ -97,6 +113,7 @@ window.__ModuleLoader__.load({
         'clawd.state.error': 'Error',
         'clawd.state.interact': 'Jumping',
         'placeholder.hero': 'What can I help you with today?',
+        'placeholder.code': 'Describe a feature to build, a bug to fix, or code to refactor…',
         'search.title': 'Search',
         'search.placeholder': 'Search your sessions…',
         'search.empty': 'No matching sessions',
@@ -119,6 +136,7 @@ window.__ModuleLoader__.load({
         'topbar.sidebar': 'Toggle sidebar',
         'topbar.back': 'Go back',
         'topbar.forward': 'Go forward',
+        'topbar.chat': 'Chat',
         'topbar.search': 'Search',
         'topbar.code': 'Code',
         'topbar.panels': 'Navigation panels',
@@ -185,6 +203,25 @@ window.__ModuleLoader__.load({
       }, h('path', { d: CLAUDE_SPARK.path }));
     }
 
+    const SCENE_STORAGE_KEY = 'dsh-claude-code-skin:scene';
+    const CHAT_ONLY_PANELS = new Set(['claude-search', 'claude-projects', 'claude-library', 'claude-explore']);
+
+    function normalizeScene(value) {
+      return value === 'chat' ? 'chat' : 'code';
+    }
+
+    function detectDesktopPlatform(doc) {
+      const root = doc?.documentElement;
+      if (!root) return null;
+      if (root.hasAttribute('data-windows-titlebar')) return 'win32';
+      if (root.getAttribute('data-platform') === 'darwin') return 'darwin';
+      return null;
+    }
+
+    function useDefaultScene() {
+      return 'code';
+    }
+
     const GREETING_SLOTS = [
       { until: 5, key: 'greeting.night', name: false },
       { until: 12, weekday: true, name: true },
@@ -193,9 +230,20 @@ window.__ModuleLoader__.load({
       { until: 24, key: 'greeting.night', name: false },
     ];
 
+    const CODE_GREETING_SLOTS = [
+      { until: 5, key: 'greeting.code.night', name: false },
+      { until: 12, key: 'greeting.code.morning', name: true },
+      { until: 18, key: 'greeting.code.afternoon', name: true },
+      { until: 22, key: 'greeting.code.evening', name: true },
+      { until: 24, key: 'greeting.code.night', name: false },
+    ];
+
     function resolveGreeting(t, scene, now) {
-      if (scene !== 'home') return '';
-      const slot = GREETING_SLOTS.find(entry => now.getHours() < entry.until) || GREETING_SLOTS[GREETING_SLOTS.length - 1];
+      let slots = null;
+      if (scene === 'home' || scene === 'chat') slots = GREETING_SLOTS;
+      else if (scene === 'code') slots = CODE_GREETING_SLOTS;
+      else return '';
+      const slot = slots.find(entry => now.getHours() < entry.until) || slots[slots.length - 1];
       const text = slot.weekday ? t(`greeting.weekday.${now.getDay()}`) : t(slot.key);
       if (!slot.name || !PROFILE_NAME) return text;
       const chinese = typeof document !== 'undefined'
@@ -203,25 +251,29 @@ window.__ModuleLoader__.load({
       return `${text}${chinese ? '，' : ', '}${PROFILE_NAME}`;
     }
 
-    function HeroBrandMark({ t }) {
+    function HeroBrandMark({ t, useScene }) {
+      const readScene = typeof useScene === 'function' ? useScene : useDefaultScene;
+      const scene = normalizeScene(readScene(value => value));
       const [now, setNow] = React.useState(() => new Date());
       React.useEffect(() => {
         const timer = setInterval(() => setNow(new Date()), 60000);
         return () => clearInterval(timer);
       }, []);
-      const greeting = resolveGreeting(t, 'home', now);
+      const greeting = resolveGreeting(t, scene, now);
       return h('span', {
         className: 'claude-code-hero-headline',
         'data-claude-greeting': '',
-        'data-claude-greeting-scene': 'home',
+        'data-claude-greeting-scene': scene,
       },
         h(ClaudeSpark, { size: 30 }),
         h('span', { className: 'claude-code-hero-greeting' }, greeting),
       );
     }
 
-    function ClaudePlaceholder({ t }) {
-      return h('span', null, t('placeholder.hero'));
+    function ClaudePlaceholder({ t, useScene }) {
+      const readScene = typeof useScene === 'function' ? useScene : useDefaultScene;
+      const scene = normalizeScene(readScene(value => value));
+      return h('span', null, t(scene === 'code' ? 'placeholder.code' : 'placeholder.hero'));
     }
 
     const CLAWD_PIXEL = 4;
@@ -546,7 +598,7 @@ window.__ModuleLoader__.load({
         let box = { minX: 7, minY: 8, maxX: 7, maxY: 8 };
 
         function bounds() {
-          const top = document.documentElement.hasAttribute('data-windows-titlebar') ? 48 : 8;
+          const top = detectDesktopPlatform(document) ? 48 : 8;
           const minX = 7;
           const minY = top;
           const maxX = Math.max(minX, window.innerWidth - CLAWD_WIDTH - CLAWD_SPINNER_RESERVE - 7);
@@ -563,7 +615,7 @@ window.__ModuleLoader__.load({
           if (hint.dataset.mode === 'hidden') return;
           if (!hintSize.width || !hintSize.height) measureHint();
           if (!hintSize.width || !hintSize.height) return;
-          const minTop = (document.documentElement.hasAttribute('data-windows-titlebar') ? 48 : 4) + 4;
+          const minTop = (detectDesktopPlatform(document) ? 48 : 4) + 4;
           let left = x + CLAWD_WIDTH / 2 - hintSize.width / 2;
           let top = y - hintSize.height - 8;
           if (top < minTop) {
@@ -874,6 +926,38 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function IconChat({ size = 16 }) {
+      return h(TopBarIcon, { size },
+        h('path', { d: 'M10 3.25c3.85 0 6.75 2.65 6.75 6.1 0 3.45-2.9 6.1-6.75 6.1-.88 0-1.72-.14-2.5-.4l-3.25 1.2.95-2.72c-1.2-1.08-1.95-2.55-1.95-4.18 0-3.45 2.9-6.1 6.75-6.1Z' }),
+        h('path', { d: 'M7.5 9.35h5' }),
+        h('path', { d: 'M7.5 7.1h3' }),
+      );
+    }
+
+    function IconChevronDown({ size = 12, collapsed = false }) {
+      return h('svg', {
+        className: `claude-code-chevron${collapsed ? ' claude-code-chevron--collapsed' : ''}`,
+        width: size,
+        height: size,
+        viewBox: '0 0 16 16',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.5,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+        focusable: 'false',
+      }, h('path', { d: 'M4.5 6.25 8 9.75l3.5-3.5' }));
+    }
+
+    function IconFilter({ size = 14 }) {
+      return h(TopBarIcon, { size },
+        h('path', { d: 'M3.5 5.5h13' }),
+        h('path', { d: 'M6 10h8' }),
+        h('path', { d: 'M8.5 14.5h3' }),
+      );
+    }
+
     function IconCode({ size = 16 }) {
       return h(TopBarIcon, { size },
         h('path', { d: 'M7.5 5.5 3 10l4.5 4.5' }),
@@ -897,18 +981,19 @@ window.__ModuleLoader__.load({
       return h(IconSparkle, { size, marker: 'explore' });
     }
 
-    function TopBar({ usePanels, usePanelInfo, toggleSidebar, selectPanel, startSession, t }) {
+    function TopBar({ usePanels, usePanelInfo, useScene, setScene, toggleSidebar, selectPanel, startSession, t }) {
       const [open, setOpen] = React.useState(false);
       const barRef = React.useRef(null);
       const panels = usePanels(list => list);
+      const readScene = typeof useScene === 'function' ? useScene : useDefaultScene;
+      const scene = normalizeScene(readScene(value => value));
       const codePanel = panels.find(panel =>
         /code.?review|代码评审/i.test(panel.label)
         || /forge|code.?review/i.test(panel.id));
-      const onWindows = typeof document !== 'undefined'
-        && document.documentElement.hasAttribute('data-windows-titlebar');
+      const platform = typeof document !== 'undefined' ? detectDesktopPlatform(document) : null;
       const activePanel = usePanelInfo(info => info.activePanelId);
-      const searchActive = activePanel === 'claude-search';
-      const codeActive = codePanel !== undefined && activePanel === codePanel.id;
+      const chatActive = scene === 'chat';
+      const codeActive = scene === 'code';
       const historyRef = React.useRef([activePanel]);
       const historyIndexRef = React.useRef(0);
       const pendingPanelRef = React.useRef(undefined);
@@ -946,6 +1031,16 @@ window.__ModuleLoader__.load({
         setHistoryTick(value => value + 1);
       };
 
+      const switchScene = (nextScene) => {
+        setOpen(false);
+        if (typeof setScene === 'function') setScene(nextScene);
+        if (nextScene === 'code' && activePanel && CHAT_ONLY_PANELS.has(activePanel)) {
+          selectPanel(null);
+        } else if (nextScene === 'chat' && activePanel && (activePanel === 'schedules' || activePanel === codePanel?.id)) {
+          selectPanel(null);
+        }
+      };
+
       React.useEffect(() => {
         if (!open) return undefined;
         const closeOnPointerDown = (event) => {
@@ -962,11 +1057,12 @@ window.__ModuleLoader__.load({
         };
       }, [open]);
 
-      if (!onWindows) return null;
+      if (!platform) return null;
 
       return h('div', {
-        className: 'claude-code-topbar',
+        className: `claude-code-topbar${platform === 'darwin' ? ' claude-code-topbar--darwin' : ''}`,
         'data-claude-code-topbar': '',
+        'data-claude-platform': platform,
         ref: barRef,
       },
         h('button', {
@@ -997,28 +1093,22 @@ window.__ModuleLoader__.load({
           disabled: historyIndexRef.current >= historyRef.current.length - 1,
           onClick: () => navigateHistory(1),
         }, h(IconForward)),
-        h('div', { className: 'claude-code-topbar__tools' },
+        h('div', { className: 'claude-code-topbar__tools', role: 'group', 'aria-label': `${t('topbar.chat')} / ${t('topbar.code')}` },
           h('button', {
             type: 'button',
-            className: `claude-code-topbar__button claude-code-topbar__search${searchActive ? ' claude-code-topbar__button--active' : ''}`,
-            'aria-label': t('topbar.search'),
-            'aria-pressed': searchActive,
-            onClick: () => {
-              setOpen(false);
-              selectPanel('claude-search');
-            },
-          }, h(IconSearch)),
+            className: `claude-code-topbar__button claude-code-topbar__chat${chatActive ? ' claude-code-topbar__button--active' : ''}`,
+            'aria-label': t('topbar.chat'),
+            title: t('topbar.chat'),
+            'aria-pressed': chatActive,
+            onClick: () => switchScene('chat'),
+          }, h(IconChat)),
           h('button', {
             type: 'button',
             className: `claude-code-topbar__button claude-code-topbar__code${codeActive ? ' claude-code-topbar__button--active' : ''}`,
             'aria-label': t('topbar.code'),
+            title: t('topbar.code'),
             'aria-pressed': codeActive,
-            disabled: !codePanel,
-            onClick: () => {
-              if (!codePanel) return;
-              setOpen(false);
-              selectPanel(codePanel.id);
-            },
+            onClick: () => switchScene('code'),
           }, h(IconCode)),
         ),
         open && h('div', {
@@ -1035,13 +1125,14 @@ window.__ModuleLoader__.load({
               startSession();
             },
           }, h(IconPlus, { size: 14 }), h('span', null, t('topbar.newSession'))),
+          h('div', { className: 'claude-code-topbar__divider', role: 'separator' }),
           panels.length === 0
             ? h('div', { className: 'claude-code-topbar__empty' }, t('topbar.empty'))
             : panels.map(panel => h('button', {
                 key: panel.id,
                 type: 'button',
                 role: 'menuitem',
-                className: 'claude-code-topbar__item',
+                className: `claude-code-topbar__item${panel.id === activePanel ? ' claude-code-topbar__item--active' : ''}`,
                 onClick: () => {
                   setOpen(false);
                   selectPanel(panel.id);
@@ -1051,17 +1142,32 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function NewSessionAction({ wide, startSession, t }) {
+    function NewSessionAction({ wide, useScene, useSessions, usePanelInfo, startSession, t }) {
+      const readScene = typeof useScene === 'function' ? useScene : useDefaultScene;
+      const scene = normalizeScene(readScene(value => value));
+      const readSessions = typeof useSessions === 'function' ? useSessions : useClawdSessionFallback;
+      const list = readSessions(CLAWD_SELECT_SESSIONS);
+      const panelActive = typeof usePanelInfo === 'function'
+        ? usePanelInfo(info => info.activePanelId !== null)
+        : false;
+      const onBlankConversation = React.useMemo(() => {
+        if (panelActive) return false;
+        const mainRow = Object.values(list?.byId || {})
+          .find(row => (row.retainedBy?.mainView ?? 0) > 0);
+        return Boolean(mainRow?.blank);
+      }, [list, panelActive]);
+      const label = scene === 'chat' ? t('newSession.chatLabel') : t('newSession.label');
+      const active = scene === 'chat' && onBlankConversation;
       return h('button', {
         type: 'button',
-        className: `wtg9ga_newSession claude-code-new-session${wide ? '' : ' claude-code-new-session--rail'}`,
-        'aria-label': t('newSession.label'),
-        title: t('newSession.label'),
+        className: `wtg9ga_newSession claude-code-new-session${wide ? '' : ' claude-code-new-session--rail'}${active ? ' claude-code-new-session--active' : ''}`,
+        'aria-label': label,
+        title: label,
         onClick: () => startSession(),
       },
         h('span', { className: 'claude-code-new-session__content' },
           h(IconPlus, { size: 14 }),
-          wide ? h('span', { className: 'claude-code-new-session__label' }, t('newSession.label')) : null,
+          wide ? h('span', { className: 'claude-code-new-session__label' }, label) : null,
         ),
       );
     }
@@ -1069,6 +1175,7 @@ window.__ModuleLoader__.load({
     function RecentSessionsBrowser({
       wide,
       useSectionScroller,
+      useScene,
       useSessions,
       useWorkspaces,
       usePanelInfo,
@@ -1076,23 +1183,36 @@ window.__ModuleLoader__.load({
       selectPanel,
       t,
     }) {
+      const readScene = typeof useScene === 'function' ? useScene : useDefaultScene;
+      const scene = normalizeScene(readScene(value => value));
       const list = useSessions(state => state);
       const workspaces = useWorkspaces(state => state);
       const panelActive = usePanelInfo(info => info.activePanelId !== null);
       const scroller = useSectionScroller ? useSectionScroller() : { bindScrollerRef: undefined };
+      const [pinnedOpen, setPinnedOpen] = React.useState(true);
+      const [recentOpen, setRecentOpen] = React.useState(true);
 
-      const rows = React.useMemo(() => {
+      const { pinnedRows, recentRows } = React.useMemo(() => {
         const archived = new Set(workspaces?.archivedSessionIds || []);
-        return (list?.ids || [])
+        const pinnedIds = workspaces?.pinnedSessionIds || [];
+        const pinnedSet = new Set(pinnedIds);
+        const visible = session => session
+          && !session.blank
+          && !archived.has(session.id)
+          && session.origin !== 'subagent'
+          && session.origin !== 'side';
+        const pinned = pinnedIds
+          .map(id => list?.byId?.[id])
+          .filter(visible);
+        const allRecent = (list?.ids || [])
           .map(id => list.byId?.[id])
-          .filter(session => session
-            && !session.blank
-            && !archived.has(session.id)
-            && session.origin !== 'subagent'
-            && session.origin !== 'side')
-          .sort((left, right) => (right.updatedAt || 0) - (left.updatedAt || 0))
-          .slice(0, 80);
-      }, [list, workspaces]);
+          .filter(visible)
+          .sort((left, right) => (right.updatedAt || 0) - (left.updatedAt || 0));
+        const recent = scene === 'chat'
+          ? allRecent.filter(session => !pinnedSet.has(session.id)).slice(0, 60)
+          : allRecent.slice(0, 80);
+        return { pinnedRows: pinned, recentRows: recent };
+      }, [list, workspaces, scene]);
 
       const currentId = React.useMemo(() => {
         if (panelActive) return undefined;
@@ -1102,7 +1222,86 @@ window.__ModuleLoader__.load({
 
       if (!wide) return null;
 
-      return h('div', { className: 'claude-code-recent', 'data-claude-recent': '' },
+      if (scene === 'chat') {
+        return h('div', { className: 'claude-code-recent claude-code-recent--chat', 'data-claude-recent': '', 'data-claude-recent-scene': 'chat' },
+          h('div', {
+            ref: scroller.bindScrollerRef,
+            className: 'claude-code-recent__list',
+            'data-sidebar-list-area': '',
+          },
+            pinnedRows.length > 0
+              ? h('section', { className: 'claude-code-recent__section' },
+                  h('div', { className: 'claude-code-recent__header claude-code-recent__header--chat' },
+                    h('button', {
+                      type: 'button',
+                      className: 'claude-code-recent__sectionToggle',
+                      'aria-expanded': pinnedOpen,
+                      onClick: () => setPinnedOpen(value => !value),
+                    },
+                      h('span', null, t('sidebar.pinned')),
+                      h(IconChevronDown, { size: 12, collapsed: !pinnedOpen }),
+                    ),
+                  ),
+                  pinnedOpen && pinnedRows.map(session => h('button', {
+                    key: session.id,
+                    type: 'button',
+                    className: `claude-code-recent__row claude-code-recent__row--chat${session.id === currentId ? ' claude-code-recent__row--current' : ''}`,
+                    'data-claude-recent-key': session.id,
+                    title: session.displayTitle || session.title || session.id,
+                    'aria-current': session.id === currentId ? 'true' : undefined,
+                    onClick: () => openSession(session.id),
+                  },
+                    h('span', { className: 'claude-code-recent__label' },
+                      session.displayTitle || session.title || session.id),
+                  )),
+                )
+              : null,
+            h('section', { className: 'claude-code-recent__section' },
+              h('div', { className: 'claude-code-recent__header claude-code-recent__header--chat' },
+                h('button', {
+                  type: 'button',
+                  className: 'claude-code-recent__sectionToggle',
+                  'aria-expanded': recentOpen,
+                  onClick: () => setRecentOpen(value => !value),
+                },
+                  h('span', null, t('sidebar.recent')),
+                  h(IconChevronDown, { size: 12, collapsed: !recentOpen }),
+                ),
+                h('button', {
+                  type: 'button',
+                  className: 'claude-code-recent__search',
+                  'aria-label': t('sidebar.recentSearch'),
+                  title: t('sidebar.recentSearch'),
+                  onClick: () => selectPanel('claude-search'),
+                }, h(IconFilter, { size: 14 })),
+              ),
+              recentOpen && (recentRows.length === 0
+                ? h('div', { className: 'claude-code-recent__empty' }, t('sidebar.recentEmpty'))
+                : recentRows.map(session => h('button', {
+                    key: session.id,
+                    type: 'button',
+                    className: `claude-code-recent__row claude-code-recent__row--chat${session.id === currentId ? ' claude-code-recent__row--current' : ''}`,
+                    'data-claude-recent-key': session.id,
+                    title: session.displayTitle || session.title || session.id,
+                    'aria-current': session.id === currentId ? 'true' : undefined,
+                    onClick: () => openSession(session.id),
+                  },
+                    h('span', { className: 'claude-code-recent__label' },
+                      session.displayTitle || session.title || session.id),
+                  ))),
+              recentOpen && recentRows.length > 0
+                ? h('button', {
+                    type: 'button',
+                    className: 'claude-code-recent__viewAll',
+                    onClick: () => selectPanel('claude-library'),
+                  }, t('sidebar.viewAll'))
+                : null,
+            ),
+          ),
+        );
+      }
+
+      return h('div', { className: 'claude-code-recent', 'data-claude-recent': '', 'data-claude-recent-scene': 'code' },
         h('div', { className: 'claude-code-recent__header' },
           h('span', { className: 'claude-code-recent__title' }, t('sidebar.recent')),
           h('button', {
@@ -1118,9 +1317,9 @@ window.__ModuleLoader__.load({
           className: 'claude-code-recent__list',
           'data-sidebar-list-area': '',
         },
-          rows.length === 0
+          recentRows.length === 0
             ? h('div', { className: 'claude-code-recent__empty' }, t('sidebar.recentEmpty'))
-            : rows.map(session => h('button', {
+            : recentRows.map(session => h('button', {
                 key: session.id,
                 type: 'button',
                 className: `claude-code-recent__row${session.id === currentId ? ' claude-code-recent__row--current' : ''}`,
@@ -1129,7 +1328,10 @@ window.__ModuleLoader__.load({
                 'aria-current': session.id === currentId ? 'true' : undefined,
                 onClick: () => openSession(session.id),
               },
-                h('span', { className: 'claude-code-recent__dot', 'aria-hidden': 'true' }),
+                h('span', {
+                  className: `claude-code-recent__dot${session.running ? ' claude-code-recent__dot--running' : ''}`,
+                  'aria-hidden': 'true',
+                }),
                 h('span', { className: 'claude-code-recent__label' },
                   session.displayTitle || session.title || session.id),
               )),
@@ -1526,13 +1728,42 @@ window.__ModuleLoader__.load({
         );
         const t = ctx.locale.bind(SKIN_NS);
 
+        let currentScene = 'code';
+        try {
+          currentScene = normalizeScene(window.localStorage?.getItem(SCENE_STORAGE_KEY));
+        } catch {
+          currentScene = 'code';
+        }
+        const sceneListeners = new Set();
+        const sceneSource = {
+          getSnapshot: () => currentScene,
+          subscribe: (listener) => {
+            sceneListeners.add(listener);
+            return () => sceneListeners.delete(listener);
+          },
+        };
+        const setScene = (next) => {
+          const normalized = normalizeScene(next);
+          if (normalized === currentScene) return;
+          currentScene = normalized;
+          document.documentElement.setAttribute('data-claude-scene', currentScene);
+          try {
+            window.localStorage?.setItem(SCENE_STORAGE_KEY, currentScene);
+          } catch {
+            // Storage may be unavailable in restricted contexts.
+          }
+          for (const listener of sceneListeners) listener();
+        };
+
         ctx.effect(() => {
           const root = document.documentElement;
           const body = document.body;
           root.setAttribute('data-dsh-claude-skin', '');
+          root.setAttribute('data-claude-scene', currentScene);
           body.setAttribute('data-dsh-claude-skin', '');
           return () => {
             root.removeAttribute('data-dsh-claude-skin');
+            root.removeAttribute('data-claude-scene');
             body.removeAttribute('data-dsh-claude-skin');
           };
         }, 'claude-code-skin: root markers');
@@ -1664,7 +1895,8 @@ window.__ModuleLoader__.load({
           order: 0,
           locale: SKIN_NS,
           inject: () => ({
-            hooks: { panels: panelSource },
+            hooks: { panels: panelSource, scene: sceneSource },
+            setScene,
             toggleSidebar: () => ctx.layout.toggleSidebar(),
             selectPanel: (id) => ctx.layout.selectPanel(id),
             startSession: () => ctx.uiWorkspace.startSession(),
@@ -1683,7 +1915,10 @@ window.__ModuleLoader__.load({
           id: 'claude-code-new-session',
           order: 0,
           locale: SKIN_NS,
-          inject: () => ({ startSession: () => ctx.uiWorkspace.startSession() }),
+          inject: () => ({
+            hooks: { scene: sceneSource },
+            startSession: () => ctx.uiWorkspace.startSession(),
+          }),
         }, NewSessionAction));
 
         ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({
@@ -1691,11 +1926,13 @@ window.__ModuleLoader__.load({
           id: 'claude-code-hero-brand',
           order: 0,
           locale: SKIN_NS,
+          inject: () => ({ hooks: { scene: sceneSource } }),
         }, HeroBrandMark));
 
         ctx.slots.inject('conversation.input.placeholder', () => ctx.slots.register({
           name: 'conversation.input.placeholder',
           locale: SKIN_NS,
+          inject: () => ({ hooks: { scene: sceneSource } }),
           select: (owner) => {
             const row = ctx.sessions?.list?.getSnapshot?.().byId?.[owner.sessionId];
             return row?.blank ? owner.sessionId : null;
@@ -1707,6 +1944,7 @@ window.__ModuleLoader__.load({
           priority: -1,
           locale: SKIN_NS,
           inject: () => ({
+            hooks: { scene: sceneSource },
             openSession,
             selectPanel: (id) => ctx.layout.selectPanel(id),
           }),

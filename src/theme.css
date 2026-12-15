@@ -1,27 +1,64 @@
 body[data-dsh-claude-skin] {
+  --claude-clay: #d97757;
+  --claude-clay-emphasized: #c6613f;
+  --claude-clay-pressed: #b25232;
+  --dsw-alias-bg-layer-3: #f6f6f4 !important;
   --dsw-alias-border-l3: rgba(0, 0, 0, 0.10) !important;
   --dsw-alias-border-l4: rgba(0, 0, 0, 0.16) !important;
   --dsw-alias-label-tertiary: rgba(0, 0, 0, 0.45) !important;
   --dsw-alias-label-caption: rgba(0, 0, 0, 0.40) !important;
   --dsw-alias-button-info-fill: #191919 !important;
   --dsw-alias-button-info-hover: #333333 !important;
+  --dsw-alias-button-floating-fill: #ffffff !important;
+  --dsw-alias-button-floating-hover: #f3f3f0 !important;
+  --dsw-alias-button-ghost-active-fill: #efeee9 !important;
+  --dsw-alias-button-ghost-active-hover: #e7e6e1 !important;
+  --dsw-alias-card-fill: #f9f9f7 !important;
+  --dsw-alias-card-fill-hover: #f3f3f0 !important;
   --dsw-alias-label-on-color: #ffffff !important;
   --dsw-alias-interactive-bg-hover: rgba(0, 0, 0, 0.04) !important;
   --dsw-alias-interactive-bg-hover-solid: rgba(0, 0, 0, 0.06) !important;
-  --dsw-specific-bubble: #f4f2f3 !important;
+  --dsw-alias-interactive-bg-active: rgba(0, 0, 0, 0.08) !important;
+  --dsw-alias-markdown-code-block: #f6f6f4 !important;
+  --dsw-alias-markdown-code-block-banner: #efeee9 !important;
+  --dsw-alias-markdown-code-segment-selected: #ffffff !important;
+  --dsw-alias-markdown-code-segment-unselected: #efeee9 !important;
+  --dsw-alias-markdown-inline-code: #f0efec !important;
+  --dsw-alias-markdown-placeholder: #f6f6f4 !important;
+  --dsw-alias-markdown-tag: #f0efec !important;
+  --dsw-alias-markdown-citation: #eae9e4 !important;
+  --dsw-alias-scrollbar-bg-l1: rgba(0, 0, 0, 0.14) !important;
+  --dsw-alias-scrollbar-bg-l2: rgba(0, 0, 0, 0.18) !important;
+  --dsw-alias-scrollbar-hover-l1: rgba(0, 0, 0, 0.24) !important;
+  --dsw-alias-scrollbar-hover-l2: rgba(0, 0, 0, 0.28) !important;
+  --dsw-alias-file-diff-added-marker: #1e9e3c !important;
+  --dsw-alias-file-diff-deleted-marker: #cd2054 !important;
+  --dsw-alias-state-done-primary: #c6613f !important;
+  --dsw-alias-hovercard-bg: #20201f !important;
+  --dsw-alias-tooltip-bg: #20201f !important;
+  --dsw-alias-toast-bg: #262624 !important;
+  --dsw-alias-toast-action: #d97757 !important;
+  --dsw-menu-surface-fill: rgba(255, 255, 255, 0.94) !important;
+  --dsw-alias-menu-group-header-fill: rgba(250, 250, 249, 0.96) !important;
+  --dsw-specific-menu: var(--dsw-menu-surface-fill) !important;
+  --dsw-specific-bubble: #f4f2ee !important;
+  --dsw-specific-bubble-highlight: #e7e4dc !important;
   --dsw-specific-input-major: #ffffff !important;
-  --dsw-specific-selector: #f1f1ef !important;
-  --dsh-font-family-text-default: "Anthropic Sans", "Segoe UI", "PingFang SC",
+  --dsw-specific-selector: #f1f0ec !important;
+  --dsw-specific-sidebar-nav-item-active: rgba(0, 0, 0, 0.06) !important;
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(0, 0, 0, 0.08) !important;
+  --dsw-specific-tip: #f3f3f0 !important;
+  --dsh-font-family-text-default: "Anthropic Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif !important;
-  --dsh-font-family-code-default: "Anthropic Mono", "Cascadia Mono", "SF Mono",
+  --dsh-font-family-code-default: "Anthropic Mono", "SF Mono", "Cascadia Mono",
     "JetBrains Mono", Consolas, monospace !important;
-  --dsh-font-family-text: "Anthropic Sans", "Segoe UI", "PingFang SC",
+  --dsh-font-family-text: "Anthropic Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif !important;
-  --dsh-font-family-code: "Anthropic Mono", "Cascadia Mono", "SF Mono",
+  --dsh-font-family-code: "Anthropic Mono", "SF Mono", "Cascadia Mono",
     "JetBrains Mono", Consolas, monospace !important;
-  --dsw-font-family: "Anthropic Sans", "Segoe UI", "PingFang SC",
+  --dsw-font-family: "Anthropic Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif !important;
-  --ds-font-family-code: "Anthropic Mono", "Cascadia Mono", "SF Mono",
+  --ds-font-family-code: "Anthropic Mono", "SF Mono", "Cascadia Mono",
     "JetBrains Mono", Consolas, monospace !important;
   --dsw-radius-xs: 5px;
   --dsw-radius-sm: 8px;
@@ -36,18 +73,56 @@ body[data-dsh-claude-skin] {
 }
 
 body[data-dsh-claude-skin][data-ds-dark-theme] {
+  --dsw-alias-bg-layer-3: #2a2a28 !important;
   --dsw-alias-border-l3: rgba(255, 255, 255, 0.10) !important;
   --dsw-alias-border-l4: rgba(255, 255, 255, 0.16) !important;
   --dsw-alias-label-tertiary: rgba(255, 255, 255, 0.45) !important;
   --dsw-alias-label-caption: rgba(255, 255, 255, 0.38) !important;
   --dsw-alias-button-info-fill: #efefef !important;
   --dsw-alias-button-info-hover: #d7d7d7 !important;
+  --dsw-alias-button-floating-fill: #2c2c2a !important;
+  --dsw-alias-button-floating-hover: #383835 !important;
+  --dsw-alias-button-ghost-active-fill: #353533 !important;
+  --dsw-alias-button-ghost-active-hover: #40403e !important;
+  --dsw-alias-card-fill: #232322 !important;
+  --dsw-alias-card-fill-hover: #2c2c2a !important;
   --dsw-alias-label-on-color: #191919 !important;
   --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06) !important;
   --dsw-alias-interactive-bg-hover-solid: rgba(255, 255, 255, 0.10) !important;
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.12) !important;
+  --dsw-alias-markdown-code-block: #141413 !important;
+  --dsw-alias-markdown-code-block-banner: #20201f !important;
+  --dsw-alias-markdown-code-segment-selected: #2c2c2a !important;
+  --dsw-alias-markdown-code-segment-unselected: #181817 !important;
+  --dsw-alias-markdown-inline-code: #2c2c2a !important;
+  --dsw-alias-markdown-placeholder: #20201f !important;
+  --dsw-alias-markdown-tag: #2c2c2a !important;
+  --dsw-alias-markdown-citation: #30302e !important;
+  --dsw-alias-scrollbar-bg-l1: rgba(255, 255, 255, 0.14) !important;
+  --dsw-alias-scrollbar-bg-l2: rgba(255, 255, 255, 0.18) !important;
+  --dsw-alias-scrollbar-hover-l1: rgba(255, 255, 255, 0.24) !important;
+  --dsw-alias-scrollbar-hover-l2: rgba(255, 255, 255, 0.28) !important;
+  --dsw-alias-file-diff-added-bg: rgba(50, 215, 75, 0.12) !important;
+  --dsw-alias-file-diff-added-gutter: rgba(50, 215, 75, 0.08) !important;
+  --dsw-alias-file-diff-added-marker: #32d74b !important;
+  --dsw-alias-file-diff-deleted-bg: rgba(255, 44, 86, 0.12) !important;
+  --dsw-alias-file-diff-deleted-gutter: rgba(255, 44, 86, 0.08) !important;
+  --dsw-alias-file-diff-deleted-marker: #ff2c56 !important;
+  --dsw-alias-state-done-primary: #d97757 !important;
+  --dsw-alias-hovercard-bg: #2c2c2a !important;
+  --dsw-alias-tooltip-bg: #30302e !important;
+  --dsw-alias-toast-bg: #30302e !important;
+  --dsw-alias-toast-action: #d97757 !important;
+  --dsw-menu-surface-fill: rgba(42, 42, 40, 0.94) !important;
+  --dsw-alias-menu-group-header-fill: rgba(42, 42, 40, 0.96) !important;
+  --dsw-specific-menu: var(--dsw-menu-surface-fill) !important;
   --dsw-specific-bubble: #303030 !important;
+  --dsw-specific-bubble-highlight: #3a3a38 !important;
   --dsw-specific-input-major: #303030 !important;
-  --dsw-specific-selector: #3a3a3a !important;
+  --dsw-specific-selector: #383835 !important;
+  --dsw-specific-sidebar-nav-item-active: #353533 !important;
+  --dsw-specific-sidebar-nav-item-active-accent: #3d3d3b !important;
+  --dsw-specific-tip: #2c2c2a !important;
 }
 
 body[data-dsh-claude-skin] ::selection {
@@ -91,7 +166,8 @@ html[data-windows-titlebar] body::before {
   display: none !important;
 }
 
-html[data-windows-titlebar] .wtg9ga_logoRow {
+html[data-windows-titlebar] .wtg9ga_logoRow,
+html[data-platform="darwin"] .wtg9ga_logoRow {
   height: 0 !important;
   min-height: 0 !important;
   padding: 0 !important;
@@ -99,8 +175,27 @@ html[data-windows-titlebar] .wtg9ga_logoRow {
 }
 
 /* The skin replaces the stock title-bar toggle with the Claude-style top bar. */
-html[data-windows-titlebar] .wtg9ga_toggle {
+html[data-windows-titlebar] .wtg9ga_toggle,
+html[data-platform="darwin"] .wtg9ga_topStrip .wtg9ga_toggle {
   display: none !important;
+}
+
+/* macOS platform layer: clear native traffic lights in the hiddenInset titlebar,
+   neutralize DSH's bluish vibrancy washes, and keep overlays warm-opaque. */
+html[data-platform="darwin"] body[data-dsh-claude-skin] {
+  --dsw-specific-menu: rgba(255, 255, 255, 0.96) !important;
+  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--dsw-specific-sidebar-fill, #fafafa) 62%, transparent) !important;
+  --dsw-specific-sidebar-wash-top: rgba(0, 0, 0, 0.02) !important;
+  --dsw-specific-sidebar-wash-top-clear: rgba(0, 0, 0, 0) !important;
+  --dsw-specific-sidebar-wash-bottom: rgba(0, 0, 0, 0.02) !important;
+  --dsw-specific-sidebar-wash-bottom-clear: rgba(0, 0, 0, 0) !important;
+}
+
+html[data-platform="darwin"] body[data-dsh-claude-skin][data-ds-dark-theme] {
+  --dsw-specific-menu: rgba(42, 42, 40, 0.96) !important;
+  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--dsw-specific-sidebar-fill, #1f1f1f) 68%, transparent) !important;
+  --dsw-specific-sidebar-wash-top: rgba(255, 255, 255, 0.02) !important;
+  --dsw-specific-sidebar-wash-bottom: rgba(255, 255, 255, 0.02) !important;
 }
 
 .claude-code-topbar {
@@ -116,6 +211,29 @@ html[data-windows-titlebar] .wtg9ga_toggle {
   gap: 4px;
   padding: 0 14px;
   pointer-events: none;
+}
+
+.claude-code-topbar--darwin {
+  width: var(--dsh-sidebar-width, var(--dsh-windows-sidebar-width, 280px));
+  height: var(--dsh-darwin-titlebar-height, 40px);
+  gap: 2px;
+  padding: 0 10px 0 78px;
+}
+
+.claude-code-topbar--darwin .claude-code-topbar__button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.claude-code-topbar--darwin .claude-code-topbar__tools .claude-code-topbar__button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.claude-code-topbar--darwin .claude-code-topbar__menu {
+  left: 78px;
 }
 
 .claude-code-topbar__button {
@@ -193,9 +311,19 @@ body[data-dsh-claude-skin]:not([data-ds-dark-theme]) .claude-code-topbar__button
   border-radius: 10px;
   background: var(--dsw-alias-bg-overlay);
   color: var(--dsw-alias-label-primary);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
   pointer-events: auto;
   -webkit-app-region: no-drag;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-topbar__menu {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.claude-code-topbar__divider {
+  height: 0.5px;
+  margin: 4px 6px;
+  background: var(--dsw-alias-border-l2);
 }
 
 .claude-code-topbar__item {
@@ -217,7 +345,12 @@ body[data-dsh-claude-skin]:not([data-ds-dark-theme]) .claude-code-topbar__button
 }
 
 .claude-code-topbar__item--action {
-  margin-bottom: 3px;
+  margin-bottom: 1px;
+}
+
+.claude-code-topbar__item--active {
+  background: var(--dsw-alias-interactive-bg-hover);
+  font-weight: 500;
 }
 
 .claude-code-topbar__item:hover,
@@ -233,41 +366,42 @@ body[data-dsh-claude-skin]:not([data-ds-dark-theme]) .claude-code-topbar__button
   white-space: nowrap;
 }
 
-/* The Code catalog keeps only the scheduled-task and plugin/customize rows in
-   the navigation; every other panel, including the custom chat-style pages,
-   remains reachable through the top-bar menu. */
-html[data-windows-titlebar] .wtg9ga_panelEntry {
+/* Dual-scene desktop sidebar catalog (Windows + macOS):
+   - Code scene keeps Scheduled tasks and Customize (toolbox glyph).
+   - Chat scene shows Search, Projects, Your library, Explore (Beta), and Plugins.
+   Every panel stays reachable from the top-bar navigation menu. */
+html:is([data-windows-titlebar], [data-platform="darwin"]) .wtg9ga_panelEntry {
   display: none !important;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]),
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]),
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
   display: flex !important;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) {
   order: 1;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
   order: 2;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle,
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle,
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle {
   font-size: 0 !important;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after,
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after,
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
 }
 
 /* The stock plugin pinwheel reads as settings, not the Code tab's Customize
-   box. Replace only this sidebar glyph with a toolbox outline. */
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph {
+   box. Replace only this sidebar glyph with a toolbox outline in Code scene. */
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -275,11 +409,11 @@ html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugi
   height: 16px;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph > * {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph > * {
   display: none !important;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph::before {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph::before {
   content: "";
   display: block;
   width: 16px;
@@ -289,28 +423,81 @@ html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugi
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6.5' width='14' height='9.5' rx='2'/%3E%3Cpath d='M7.5 6.5V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v1.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after {
   content: "定时任务";
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
   content: "自定义";
 }
 
-html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([lang^="zh"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-clock-outline-regular"]) .wtg9ga_panelTitle::after {
   content: "Scheduled tasks";
 }
 
-html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([lang^="zh"]):not([data-claude-scene="chat"]) .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelTitle::after {
   content: "Customize";
 }
 
-html[data-windows-titlebar] .wtg9ga_moreAnchor,
-html[data-windows-titlebar] .wtg9ga_panelUnpin {
+/* Chat scene sidebar catalog: Search, Projects, Library, Explore (Beta), Plugins. */
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="search"]),
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="projects"]),
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="library"]),
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]),
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
+  display: flex !important;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="search"]) {
+  order: 1;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="projects"]) {
+  order: 2;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="library"]) {
+  order: 3;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) {
+  order: 4;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) {
+  order: 5;
+}
+
+/* In Chat scene, give the Plugins row Claude's plug icon while preserving its
+   localized DSH label ("插件" / "Plugins"). */
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph > * {
   display: none !important;
 }
 
-html[data-windows-titlebar] .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"])[data-claude-scene="chat"] .wtg9ga_panelEntry:has(svg[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]) .wtg9ga_panelGlyph::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5l3.5 3.5-3.2 3.2a2.5 2.5 0 0 1-3.54 0l-.96-.96a2.5 2.5 0 0 1 0-3.54L12 4.5Z'/%3E%3Cpath d='M13.5 3l2 2M15 6.5l2 2M7.8 12.2L4 16'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5l3.5 3.5-3.2 3.2a2.5 2.5 0 0 1-3.54 0l-.96-.96a2.5 2.5 0 0 1 0-3.54L12 4.5Z'/%3E%3Cpath d='M13.5 3l2 2M15 6.5l2 2M7.8 12.2L4 16'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"]) .wtg9ga_moreAnchor,
+html:is([data-windows-titlebar], [data-platform="darwin"]) .wtg9ga_panelUnpin {
+  display: none !important;
+}
+
+html:is([data-windows-titlebar], [data-platform="darwin"]) .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) .wtg9ga_panelTitle::after {
   content: "测试版";
   margin-left: 8px;
   padding: 1px 5px;
@@ -324,7 +511,7 @@ html[data-windows-titlebar] .wtg9ga_panelEntry:has([data-claude-panel-icon="expl
   white-space: nowrap;
 }
 
-html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) .wtg9ga_panelTitle::after {
+html:is([data-windows-titlebar], [data-platform="darwin"]):not([lang^="zh"]) .wtg9ga_panelEntry:has([data-claude-panel-icon="explore"]) .wtg9ga_panelTitle::after {
   content: "Beta";
 }
 
@@ -360,10 +547,54 @@ html[data-windows-titlebar]:not([lang^="zh"]) .wtg9ga_panelEntry:has([data-claud
   line-height: 20px;
 }
 
-/* The active tab underline and the send button use neutral/clay chrome in
-   the Claude shell; the composer's add control is a bare glyph like Claude's. */
+/* The active tab underline and the actionable send control use Claude's
+   rounded-square clay button; the composer's add control is a quiet bare glyph. */
 body[data-dsh-claude-skin] .GRgSLq_add {
+  border-radius: 8px !important;
+  corner-shape: round !important;
   background: transparent !important;
+  color: var(--dsw-alias-label-secondary) !important;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_add:hover:not(:disabled) {
+  color: var(--dsw-alias-label-primary) !important;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_primary {
+  border-radius: 8px !important;
+  corner-shape: round !important;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_primary:not(:disabled),
+body[data-dsh-claude-skin] .GRgSLq_primary[data-sending] {
+  background: var(--claude-clay-emphasized, #c6613f) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .GRgSLq_primary:not(:disabled):hover {
+  background: var(--claude-clay, #d97757) !important;
+}
+
+body[data-dsh-claude-skin]:not([data-ds-dark-theme]) .GRgSLq_primary:not(:disabled):hover {
+  background: var(--claude-clay-pressed, #b25232) !important;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_primary:not(:disabled):active {
+  background: var(--claude-clay-pressed, #b25232) !important;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_primary:disabled:not([data-sending]) {
+  background: rgba(198, 97, 63, 0.34) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  opacity: 1 !important;
+}
+
+body[data-dsh-claude-skin]:not([data-ds-dark-theme]) .GRgSLq_primary:disabled:not([data-sending]) {
+  background: rgba(198, 97, 63, 0.32) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
 }
 
 .claude-code-new-session__content {
@@ -380,20 +611,40 @@ body[data-dsh-claude-skin] .GRgSLq_add {
   white-space: nowrap;
 }
 
-html[data-windows-titlebar] .wtg9ga_collapsed .claude-code-new-session {
+html:is([data-windows-titlebar], [data-platform="darwin"]) .wtg9ga_collapsed .claude-code-new-session {
   display: none !important;
 }
 
-/* Code-tab workspace region: a flat recent-session list replacing the
-   workspace tree. The workspace management surfaces remain available from
-   the product's own project pickers and the top-bar menu. */
+.claude-code-new-session--active {
+  background: rgba(0, 0, 0, 0.06) !important;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-new-session--active {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.claude-code-chevron {
+  flex: none;
+  transition: transform 140ms ease;
+}
+
+.claude-code-chevron--collapsed {
+  transform: rotate(-90deg);
+}
+
+/* Workspace/session region supporting both Code (flat with status dots) and
+   Chat (collapsible Pinned + Recents text rows with View all) scenes. */
 .claude-code-recent {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 2px;
   min-height: 0;
-  padding: 4px 8px 10px;
+  padding: 4px 0 10px;
+}
+
+.claude-code-recent__section + .claude-code-recent__section {
+  margin-top: 10px;
 }
 
 .claude-code-recent__header {
@@ -402,6 +653,52 @@ html[data-windows-titlebar] .wtg9ga_collapsed .claude-code-new-session {
   justify-content: space-between;
   min-height: 32px;
   padding: 6px 4px 4px 8px;
+}
+
+.claude-code-recent__header--chat {
+  min-height: 28px;
+  padding: 6px 4px 2px 6px;
+}
+
+.claude-code-recent__sectionToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.claude-code-recent__sectionToggle:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
+.claude-code-recent__viewAll {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claude-code-recent__viewAll:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
 }
 
 .claude-code-recent__title {
@@ -476,6 +773,13 @@ body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-recent__row--current
   background: #404040;
 }
 
+.claude-code-recent__row--chat {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
 .claude-code-recent__dot {
   box-sizing: border-box;
   flex: none;
@@ -483,6 +787,12 @@ body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-recent__row--current
   height: 7px;
   border: 1px solid var(--dsw-alias-label-tertiary);
   border-radius: 50%;
+}
+
+.claude-code-recent__dot--running {
+  border-color: var(--claude-clay, #d97757);
+  background: var(--claude-clay, #d97757);
+  box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.24);
 }
 
 .claude-code-recent__label {
@@ -572,6 +882,175 @@ body[data-dsh-claude-skin] .an3WzG_composerHero [data-slot="conversation.input.m
 
 body[data-dsh-claude-skin] .GRgSLq_add:hover:not(:disabled) {
   background: var(--dsw-alias-interactive-bg-hover) !important;
+  color: var(--dsw-alias-label-primary) !important;
+}
+
+/* Elevated Claude composer card: warm hairline stroke, gentle shadow, and
+   clear focus-within elevation in both Hero and docked conversation modes. */
+body[data-dsh-claude-skin] .GRgSLq_card {
+  border-radius: 16px !important;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_card:focus-within {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 6px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .GRgSLq_card {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.13), 0 4px 20px rgba(0, 0, 0, 0.22) !important;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .GRgSLq_card:focus-within {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 6px 24px rgba(0, 0, 0, 0.30) !important;
+}
+
+body[data-dsh-claude-skin] ._86kJGG_trigger,
+body[data-dsh-claude-skin] .dsv-trigger {
+  border-radius: 8px !important;
+  color: var(--dsw-alias-label-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+body[data-dsh-claude-skin] ._86kJGG_trigger:hover:not(:disabled),
+body[data-dsh-claude-skin] .dsv-trigger:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover) !important;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Keep DSH's docked stats row live but unobtrusive so the conversation footer
+   matches Claude Code Desktop's quiet editorial feel. */
+body[data-dsh-claude-skin] .GRgSLq_dock {
+  opacity: 0.68;
+  transition: opacity 150ms ease;
+}
+
+body[data-dsh-claude-skin] .GRgSLq_dock:hover,
+body[data-dsh-claude-skin] .GRgSLq_dock:focus-within {
+  opacity: 1;
+}
+
+/* Conversation header, tabs, user bubbles, markdown prose, process/tool rows,
+   and quiet hover-reveal turn navigator. */
+body[data-dsh-claude-skin] .an3WzG_header {
+  border-bottom-color: var(--dsw-alias-border-l1) !important;
+}
+
+body[data-dsh-claude-skin] .an3WzG_tab {
+  transition: color 120ms ease;
+}
+
+body[data-dsh-claude-skin] .an3WzG_tab:hover:not(.an3WzG_tabActive) {
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-claude-skin] .SNx2jG_frame {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+body[data-dsh-claude-skin] .SNx2jG_slot:hover .SNx2jG_frame,
+body[data-dsh-claude-skin] .SNx2jG_frame:hover,
+body[data-dsh-claude-skin] .SNx2jG_frame:focus-within {
+  opacity: 0.95;
+}
+
+body[data-dsh-claude-skin] .SNx2jG_markActive {
+  color: var(--claude-clay, #d97757) !important;
+}
+
+body[data-dsh-claude-skin] ._0b_jRq_bubble,
+body[data-dsh-claude-skin] [data-message-bubble] {
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 14px !important;
+  background: var(--dsw-specific-bubble) !important;
+}
+
+body[data-dsh-claude-skin] .GRA1Wq_markdown {
+  line-height: 1.65;
+  letter-spacing: -0.004em;
+}
+
+body[data-dsh-claude-skin] .GRA1Wq_markdown h1,
+body[data-dsh-claude-skin] .GRA1Wq_markdown h2,
+body[data-dsh-claude-skin] .GRA1Wq_markdown h3 {
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+body[data-dsh-claude-skin] .GRA1Wq_markdown :not(pre) > code {
+  padding: 1px 5px;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 5px;
+  background: var(--dsw-alias-markdown-inline-code);
+  font-family: var(--ds-font-family-code);
+  font-size: 0.88em;
+}
+
+body[data-dsh-claude-skin] .GRA1Wq_markdown pre {
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-markdown-code-block);
+}
+
+body[data-dsh-claude-skin] .GRA1Wq_markdown blockquote {
+  border-left: 2px solid var(--dsw-alias-border-l3);
+  color: var(--dsw-alias-label-secondary);
+}
+
+body[data-dsh-claude-skin] .GRA1Wq_markdown hr {
+  border-color: var(--dsw-alias-border-l1);
+}
+
+/* Process summaries, step groups, tool calls, and changed-files cards: strip
+   cool bluish accents and unify hover/card geometry with Claude Code Desktop. */
+body[data-dsh-claude-skin] .hE4tRW_root,
+body[data-dsh-claude-skin] .BE0jCW_title {
+  border-radius: 8px;
+  color: var(--dsw-alias-label-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+body[data-dsh-claude-skin] .hE4tRW_root:hover,
+body[data-dsh-claude-skin] .BE0jCW_title:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-claude-skin] .BE0jCW_activityIcon {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+body[data-dsh-claude-skin] [data-group-expanded-mode] .BE0jCW_activityIcon {
+  color: var(--claude-clay, #d97757);
+}
+
+body[data-dsh-claude-skin] .pDft-q_callRow,
+body[data-dsh-claude-skin] [data-disclosure-row] {
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+
+body[data-dsh-claude-skin] .WnIAvG_leading > svg {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+body[data-dsh-claude-skin] .HOHHba_card,
+body[data-dsh-claude-skin] [data-changed-files] {
+  border: 0.5px solid var(--dsw-alias-border-l2) !important;
+  border-radius: 12px !important;
+  background: var(--dsw-alias-bg-layer-1) !important;
+}
+
+body[data-dsh-claude-skin] ._1KfHza_action,
+body[data-dsh-claude-skin] .Hyy-Wa_action {
+  border-radius: 7px;
+  color: var(--dsw-alias-label-tertiary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+body[data-dsh-claude-skin] ._1KfHza_action:hover,
+body[data-dsh-claude-skin] .Hyy-Wa_action:hover {
+  color: var(--dsw-alias-label-primary);
 }
 
 .claude-code-search {
@@ -946,7 +1425,7 @@ body:not([data-ds-dark-theme]) .wnFoaW_selected {
   border-radius: 8px;
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.06);
   font-family: inherit;
   font-size: 12px;
   line-height: 1.45;
@@ -956,6 +1435,10 @@ body:not([data-ds-dark-theme]) .wnFoaW_selected {
   visibility: hidden;
   transition: opacity 120ms ease;
   will-change: transform;
+}
+
+body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-clawd__hint {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
 .claude-code-clawd__hint[data-mode="visible"] {
