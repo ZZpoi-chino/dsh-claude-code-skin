@@ -3,21 +3,31 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const source = fs.readFileSync(fileURLToPath(new URL('../src/client.js', import.meta.url)), 'utf8');
-const start = source.indexOf('    const CLAWD_PIXEL = 3;');
+const start = source.indexOf('    const CLAWD_PIXEL = 2;');
 const end = source.indexOf('    function ClawdCompanion({', start);
-assert.ok(start >= 0 && end > start, 'Clawd helper block markers found');
+assert.ok(start >= 0 && end > start, 'Clawd fine-pixel helper block markers found');
 
-const helpersSource = `${source.slice(start, end)}
+const helpers = new Function(`${source.slice(start, end)}
 return {
   CLAWD_PIXEL,
   CLAWD_COLS,
   CLAWD_ROWS,
+  CLAWD_ANCHOR_X,
+  CLAWD_ANCHOR_Y,
+  CLAWD_BODY_COLS,
+  CLAWD_BODY_ROWS,
+  CLAWD_BODY_WIDTH,
+  CLAWD_BODY_HEIGHT,
+  CLAWD_DEFAULT_RIGHT_INSET,
   CLAWD_CHUTE_ROWS,
   CLAWD_PARACHUTE_HEIGHT,
   CLAWD_ACTIONS,
   CLAWD_BASE_MATRIX,
   CLAWD_SQUASH_MATRIX,
   CLAWD_JUMP_AIR_MATRIX,
+  CLAWD_LAPTOP_IN_FRAMES,
+  CLAWD_LAPTOP_LOOP_FRAMES,
+  CLAWD_LAPTOP_OUT_FRAMES,
   CLAWD_PARACHUTE_BODY_FRAMES,
   CLAWD_PARACHUTE_CANOPY,
   CLAWD_PALETTE,
@@ -27,154 +37,125 @@ return {
   classifyClawdDrop,
   generateClawdFrame,
   clawdMotionFor,
-};`;
+};`)();
 
-const helpers = new Function(helpersSource)();
-const {
-  CLAWD_PIXEL,
-  CLAWD_COLS,
-  CLAWD_ROWS,
-  CLAWD_CHUTE_ROWS,
-  CLAWD_PARACHUTE_HEIGHT,
-  CLAWD_ACTIONS,
-  CLAWD_BASE_MATRIX,
-  CLAWD_SQUASH_MATRIX,
-  CLAWD_JUMP_AIR_MATRIX,
-  CLAWD_PARACHUTE_BODY_FRAMES,
-  CLAWD_PARACHUTE_CANOPY,
-  CLAWD_PALETTE,
-  CLAWD_ERROR_OFFSETS,
-  CLAWD_THINKING_FRAMES,
-  nextClawdAction,
-  classifyClawdDrop,
-  generateClawdFrame,
-  clawdMotionFor,
-} = helpers;
+const validCodes = new Set(['.', ...Object.keys(helpers.CLAWD_PALETTE)]);
 
-const validCodes = new Set(['.', ...Object.keys(CLAWD_PALETTE)]);
-
-function checkShape(matrix, rows = CLAWD_ROWS, cols = CLAWD_COLS) {
+function checkShape(matrix, rows = helpers.CLAWD_ROWS, cols = helpers.CLAWD_COLS) {
   assert.equal(matrix.length, rows, `expected ${rows} rows`);
   for (const row of matrix) {
-    assert.equal(row.length, cols, `expected ${cols} columns`);
-    assert.ok(row.every(code => validCodes.has(code)), `unexpected palette code in row: ${row.join('')}`);
+    assert.equal(row.length, cols, `expected ${cols} cols`);
+    assert.ok(row.every(code => validCodes.has(code)), `unexpected code in row: ${row.join('')}`);
   }
 }
 
-function countCode(matrix, target) {
-  let total = 0;
-  for (const row of matrix) {
-    for (const code of row) {
-      if (code === target) total += 1;
+function bboxOfCode(matrix, predicate) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, count = 0;
+  for (let y = 0; y < matrix.length; y += 1) {
+    for (let x = 0; x < matrix[y].length; x += 1) {
+      if (predicate(matrix[y][x])) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+        count += 1;
+      }
     }
   }
-  return total;
+  return count ? { minX, maxX, minY, maxY, count } : null;
 }
 
-assert.equal(CLAWD_PIXEL, 3);
-assert.equal(CLAWD_COLS, 24);
-assert.equal(CLAWD_ROWS, 16);
-assert.equal(CLAWD_PALETTE.E, '#141413', 'eyes use solid dark pixel color so Light Mode stays crisp');
-assert.equal(CLAWD_THINKING_FRAMES.join(''), '·✢✳∗✻✽✻∗✳✢');
-assert.deepEqual([...CLAWD_ERROR_OFFSETS], [-2, 2, -2, 2, 0]);
-assert.deepEqual([...CLAWD_ACTIONS], ['LAPTOP', 'DESKTOP', 'HULA', 'WAVE', 'DANCE']);
+// 1. Exact 1:1 standing dimensions (48x32px = 24x16 cells @ 2px/cell) anchored at cols 14..37, rows 20..35
+assert.equal(helpers.CLAWD_PIXEL, 2);
+assert.equal(helpers.CLAWD_COLS, 48);
+assert.equal(helpers.CLAWD_ROWS, 36);
+assert.equal(helpers.CLAWD_BODY_WIDTH, 48);
+assert.equal(helpers.CLAWD_BODY_HEIGHT, 32);
+assert.equal(helpers.CLAWD_DEFAULT_RIGHT_INSET, 10);
+assert.equal(helpers.CLAWD_PALETTE.E, '#141413');
+assert.equal(helpers.CLAWD_PALETTE.L, 'var(--clawd-laptop, #8b8b8b)');
 
-// Double-click action cycle: null -> LAPTOP -> DESKTOP -> HULA -> WAVE -> DANCE -> null
-let action = null;
-const visited = [];
-for (let i = 0; i <= CLAWD_ACTIONS.length; i += 1) {
-  action = nextClawdAction(action);
-  visited.push(action);
-}
-assert.deepEqual(visited, ['LAPTOP', 'DESKTOP', 'HULA', 'WAVE', 'DANCE', null]);
+const idle = helpers.generateClawdFrame('IDLE', 0, false);
+checkShape(idle);
+const idleBody = bboxOfCode(idle, c => c !== '.');
+assert.deepEqual(
+  { minX: idleBody.minX, maxX: idleBody.maxX, minY: idleBody.minY, maxY: idleBody.maxY },
+  { minX: 14, maxX: 37, minY: 20, maxY: 35 },
+  'standing body occupies exact fixed anchor cols 14..37, rows 20..35',
+);
+const idleEyes = bboxOfCode(idle, c => c === 'E');
+assert.equal(idleEyes.count, 8, 'two 2x2 solid dark square eyes (8 sub-pixels)');
 
-// Drop height physics thresholds
-assert.equal(classifyClawdDrop(0), 'perched');
-assert.equal(classifyClawdDrop(-20), 'perched');
-assert.equal(classifyClawdDrop(10), 'perched');
-assert.equal(classifyClawdDrop(11), 'falling');
-assert.equal(classifyClawdDrop(CLAWD_PARACHUTE_HEIGHT - 1), 'falling');
-assert.equal(classifyClawdDrop(CLAWD_PARACHUTE_HEIGHT), 'parachuting');
-assert.equal(classifyClawdDrop(260), 'parachuting');
+// Natural blink turns 2x2 eyes into 2x1 horizontal slits (4 dark pixels instead of 8)
+const blinked = helpers.generateClawdFrame('IDLE', 0, true);
+assert.equal(bboxOfCode(blinked, c => c === 'E').count, 4, 'blink narrows 2x2 eyes into 2x1 horizontal slits');
 
-// Composer patrol motion rules
-assert.deepEqual(clawdMotionFor('IDLE'), { allowed: true, min: 26, max: 46 });
-assert.deepEqual(clawdMotionFor('WALKING'), { allowed: true, min: 26, max: 46 });
-for (const pinned of ['ASLEEP', 'WAITING', 'ERROR', 'INTERACT_JUMP', 'LAPTOP', 'DESKTOP', 'HULA', 'WAVE', 'DANCE', 'DRAGGING', 'PARACHUTE']) {
-  assert.equal(clawdMotionFor(pinned).allowed, false, `${pinned} should not patrol`);
+// 2. Fixed position invariant: Clawd NEVER autonomously wanders away from its fixed station
+for (const st of ['IDLE', 'THINKING', 'WORKING', 'LAPTOP', 'DESKTOP', 'MUSIC', 'HAPPY', 'HULA', 'WAVE', 'ASLEEP', 'ERROR']) {
+  assert.equal(helpers.clawdMotionFor(st).allowed, false, `${st} must remain at its fixed station`);
 }
 
-// Base standing silhouette: authentic 13x8 body grounded on row 15 with 4 stubby 2px-tall legs
-const idle0 = generateClawdFrame('IDLE', 0, false);
-checkShape(idle0);
-assert.deepEqual(idle0, CLAWD_BASE_MATRIX);
-assert.equal(countCode(idle0, 'E'), 2, 'standing Clawd has two solid dark eyes');
-assert.equal(idle0[9][8], 'E');
-assert.equal(idle0[9][14], 'E');
-assert.equal(idle0[15][7], 'C', 'leg 1 grounded on row 15');
-assert.equal(idle0[15][9], 'C', 'leg 2 grounded on row 15');
-assert.equal(idle0[15][13], 'C', 'leg 3 grounded on row 15');
-assert.equal(idle0[15][15], 'C', 'leg 4 grounded on row 15');
+// 3. Double-click action cycle starts with LAPTOP and covers Claude's signature emotes
+let act = null;
+const cycle = [];
+for (let i = 0; i <= helpers.CLAWD_ACTIONS.length; i += 1) {
+  act = helpers.nextClawdAction(act);
+  cycle.push(act);
+}
+assert.deepEqual(cycle, ['LAPTOP', 'DESKTOP', 'THINKING_POSE', 'MUSIC', 'HAPPY', 'HULA', 'WAVE', null]);
 
-// Idle breathing squash keeps feet grounded on row 15
-const idle1 = generateClawdFrame('IDLE', 1, false);
-checkShape(idle1);
-assert.deepEqual(idle1, CLAWD_SQUASH_MATRIX);
-assert.equal(idle1[8][7], '.', 'squashed top row moves one cell down');
-assert.equal(idle1[15][7], 'C', 'squashed legs stay grounded on row 15');
+// 4. 1:1 Laptop position & minimalist line-art style check:
+// Clawd stays anchored in cols 14..37 facing LEFT while the #8b8b8b line-art laptop
+// sits strictly to Clawd's LEFT (cols 4..14) on the composer's top edge!
+for (let tick = 0; tick < helpers.CLAWD_LAPTOP_LOOP_FRAMES.length; tick += 1) {
+  const frame = helpers.generateClawdFrame('LAPTOP', tick, false);
+  checkShape(frame);
+  const bodyBox = bboxOfCode(frame, c => c === 'C' || c === 'S' || c === 'E');
+  const laptopBox = bboxOfCode(frame, c => c === 'L');
+  assert.ok(bodyBox.minX >= 12 && bodyBox.maxX <= 37, `Clawd body stays anchored at top-right station (tick ${tick})`);
+  assert.equal(bodyBox.maxY, 35, 'Clawd feet stay grounded on row 35');
+  assert.ok(laptopBox, 'minimalist line-art laptop rendered');
+  assert.ok(laptopBox.minX >= 4 && laptopBox.maxX <= 15, `laptop sits to Clawd's LEFT on composer interior, got ${laptopBox.minX}..${laptopBox.maxX}`);
+  assert.ok(laptopBox.maxY >= 34 && laptopBox.maxY <= 35, 'laptop base rests on composer top edge');
+  assert.ok(laptopBox.count >= 12 && laptopBox.count <= 20, `laptop uses crisp 1px/2px minimalist line art (${laptopBox.count} sub-pixels)`);
+}
 
-// Blink replaces solid dark eyes 'E' with shadow 'S'
-const blinkFrame = generateClawdFrame('IDLE', 0, true);
-assert.equal(countCode(blinkFrame, 'E'), 0);
-assert.equal(blinkFrame[9][8], 'S');
-assert.equal(blinkFrame[9][14], 'S');
+// Verify Laptop IN and OUT transition frames also keep feet anchored and valid
+for (let t = 0; t < helpers.CLAWD_LAPTOP_IN_FRAMES.length; t += 1) {
+  checkShape(helpers.generateClawdFrame('LAPTOP_IN', t, false));
+}
+for (let t = 0; t < helpers.CLAWD_LAPTOP_OUT_FRAMES.length; t += 1) {
+  checkShape(helpers.generateClawdFrame('LAPTOP_OUT', t, false));
+}
 
-// Sleep frame stays grounded with closed eyes (no 'E')
-const asleep = generateClawdFrame('ASLEEP', 0, false);
-checkShape(asleep);
-assert.equal(countCode(asleep, 'E'), 0);
-assert.equal(asleep[15][7], 'C');
+// 5. Desktop retro CRT also faces LEFT (cols 2..13) without protruding past right composer edge
+const desktop0 = helpers.generateClawdFrame('DESKTOP', 0, false);
+const crtBox = bboxOfCode(desktop0, c => c === 'T' || c === 'M' || c === 'D' || c === 'G');
+assert.ok(crtBox.minX >= 1 && crtBox.maxX <= 18, `retro CRT & keyboard sit on Clawd's left (${crtBox.minX}..${crtBox.maxX})`);
 
-// Jump sequence: squash -> air (raised arms) -> air -> squash
-assert.deepEqual(generateClawdFrame('INTERACT_JUMP', 0, false), CLAWD_SQUASH_MATRIX);
-const jumpAir = generateClawdFrame('INTERACT_JUMP', 1, false);
-checkShape(jumpAir);
-assert.deepEqual(jumpAir, CLAWD_JUMP_AIR_MATRIX);
-assert.equal(jumpAir[3][7], 'C', 'left arm raised high in jump');
-assert.equal(jumpAir[3][14], 'C', 'right arm raised high in jump');
-assert.deepEqual(generateClawdFrame('INTERACT_JUMP', 2, false), CLAWD_JUMP_AIR_MATRIX);
-assert.deepEqual(generateClawdFrame('INTERACT_JUMP', 3, false), CLAWD_SQUASH_MATRIX);
-
-// Verify all interactive/activity frames have valid 24x16 shapes and expected props
-for (const state of ['WALKING', 'WORKING', 'LAPTOP', 'DESKTOP', 'HULA', 'WAVE', 'WAITING', 'DANCE', 'DRAGGING', 'FALLING', 'PARACHUTE', 'ERROR']) {
+// 6. All other states render clean 48x36 matrices with expected pixel details
+for (const state of [
+  'IDLE_LOOK', 'IDLE_SWAY', 'IDLE_WAVE', 'WORKING', 'THINKING', 'THINKING_POSE',
+  'MUSIC', 'HAPPY', 'HULA', 'WAVE', 'WAITING', 'POKE_LEFT', 'POKE_RIGHT',
+  'INTERACT_JUMP', 'DRAGGING', 'FALLING', 'PARACHUTE', 'ERROR', 'ASLEEP',
+]) {
   for (let tick = 0; tick < 4; tick += 1) {
-    const frame = generateClawdFrame(state, tick, false);
-    checkShape(frame);
-    assert.equal(countCode(frame, 'E'), 2, `${state} tick ${tick} keeps both dark eyes`);
+    checkShape(helpers.generateClawdFrame(state, tick, false));
   }
 }
 
-const laptop0 = generateClawdFrame('LAPTOP', 0, false);
-const laptop1 = generateClawdFrame('LAPTOP', 1, false);
-assert.ok(countCode(laptop0, 'L') > 0 && countCode(laptop0, 'K') > 0, 'laptop includes silver lid and dark keyboard');
-assert.notDeepEqual(laptop0, laptop1, 'laptop animation updates typing/screen across ticks');
-assert.deepEqual(generateClawdFrame('WORKING', 0, false), laptop0, 'WORKING uses laptop coding animation');
+// 7. Parachute drop thresholds & exact cord-to-hand alignment
+assert.equal(helpers.classifyClawdDrop(0), 'perched');
+assert.equal(helpers.classifyClawdDrop(10), 'perched');
+assert.equal(helpers.classifyClawdDrop(25), 'falling');
+assert.equal(helpers.classifyClawdDrop(helpers.CLAWD_PARACHUTE_HEIGHT), 'parachuting');
 
-const desktop0 = generateClawdFrame('DESKTOP', 0, false);
-assert.ok(countCode(desktop0, 'T') > 0 && countCode(desktop0, 'B') > 0, 'desktop includes retro teal CRT');
+checkShape(helpers.CLAWD_PARACHUTE_CANOPY, helpers.CLAWD_CHUTE_ROWS, helpers.CLAWD_COLS);
+const cordCols = helpers.CLAWD_PARACHUTE_CANOPY[helpers.CLAWD_CHUTE_ROWS - 1]
+  .map((c, i) => (c === 'R' ? i : -1)).filter(i => i >= 0);
+const handCols = helpers.CLAWD_PARACHUTE_BODY_FRAMES[0][19]
+  .map((c, i) => (c === 'C' ? i : -1)).filter(i => i >= 0);
+assert.deepEqual(cordCols, [18, 19, 20, 21, 30, 31, 32, 33]);
+assert.deepEqual(handCols, cordCols, 'parachute cords meet raised hands pixel-for-pixel');
 
-const hula0 = generateClawdFrame('HULA', 0, false);
-assert.ok(countCode(hula0, 'V') > 0 && countCode(hula0, 'U') > 0, 'hula includes green skirt');
-
-// Parachute canopy alignment: 11x24 grid with cords meeting raised hands at cols 7-8 & 14-15
-checkShape(CLAWD_PARACHUTE_CANOPY, CLAWD_CHUTE_ROWS, CLAWD_COLS);
-assert.ok(countCode(CLAWD_PARACHUTE_CANOPY, 'W') > 0 && countCode(CLAWD_PARACHUTE_CANOPY, 'C') > 0, 'striped canopy');
-const canopyBottom = CLAWD_PARACHUTE_CANOPY[CLAWD_CHUTE_ROWS - 1];
-assert.equal(canopyBottom[7], 'R');
-assert.equal(canopyBottom[8], 'R');
-assert.equal(canopyBottom[14], 'R');
-assert.equal(canopyBottom[15], 'R');
-assert.equal(CLAWD_PARACHUTE_BODY_FRAMES[0][5][7], 'C', 'left raised hand meets parachute cord');
-assert.equal(CLAWD_PARACHUTE_BODY_FRAMES[0][5][14], 'C', 'right raised hand meets parachute cord');
-
-console.log('Clawd 24x16 frame & physics logic: OK');
+console.log('Clawd 1:1 48x36 fine-pixel anchor & laptop choreography: OK');

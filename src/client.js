@@ -67,7 +67,9 @@ window.__ModuleLoader__.load({
         'clawd.state.desktop': '复古电脑办公',
         'clawd.state.hula': '转呼啦圈',
         'clawd.state.wave': '招手打招呼',
-        'clawd.state.dance': '开心跳舞',
+        'clawd.state.music': '听歌摇摆中',
+        'clawd.state.happy': '开心欢呼',
+        'clawd.state.poke': '被戳了一下',
         'placeholder.hero': '今天我能为您做些什么？',
         'placeholder.code': '描述要构建的功能、修复的问题或重构的思路…',
         'search.title': '搜索',
@@ -155,7 +157,9 @@ window.__ModuleLoader__.load({
         'clawd.state.desktop': 'Retro desktop',
         'clawd.state.hula': 'Hula dance',
         'clawd.state.wave': 'Waving',
-        'clawd.state.dance': 'Happy dance',
+        'clawd.state.music': 'Jamming',
+        'clawd.state.happy': 'Happy',
+        'clawd.state.poke': 'Poked',
         'placeholder.hero': 'What can I help you with today?',
         'placeholder.code': 'Describe a feature to build, a bug to fix, or code to refactor…',
         'search.title': 'Search',
@@ -369,520 +373,1013 @@ window.__ModuleLoader__.load({
       return h('span', null, t(scene === 'code' ? 'placeholder.code' : 'placeholder.hero'));
     }
 
-    const CLAWD_PIXEL = 3;
-    const CLAWD_COLS = 24;
-    const CLAWD_ROWS = 16;
+    const CLAWD_PIXEL = 2;
+    const CLAWD_COLS = 48;
+    const CLAWD_ROWS = 36;
     const CLAWD_WIDTH = CLAWD_COLS * CLAWD_PIXEL;
     const CLAWD_HEIGHT = CLAWD_ROWS * CLAWD_PIXEL;
-    const CLAWD_CHUTE_ROWS = 11;
+    const CLAWD_ANCHOR_X = 14;
+    const CLAWD_ANCHOR_Y = 20;
+    const CLAWD_BODY_COLS = 24;
+    const CLAWD_BODY_ROWS = 16;
+    const CLAWD_BODY_WIDTH = CLAWD_BODY_COLS * CLAWD_PIXEL;
+    const CLAWD_BODY_HEIGHT = CLAWD_BODY_ROWS * CLAWD_PIXEL;
+    const CLAWD_DEFAULT_RIGHT_INSET = 10;
+    const CLAWD_CHUTE_ROWS = 22;
     const CLAWD_CHUTE_HEIGHT = CLAWD_CHUTE_ROWS * CLAWD_PIXEL;
     const CLAWD_SLEEP_MS = 120000;
-    const CLAWD_INTERACT_MS = 460;
-    const CLAWD_ERROR_MS = 1500;
-    const CLAWD_DBLCLICK_MS = 320;
-    const CLAWD_PARACHUTE_HEIGHT = 90;
-    const CLAWD_PARACHUTE_SPEED = 74;
-    const CLAWD_ACTIONS = ['LAPTOP', 'DESKTOP', 'HULA', 'WAVE', 'DANCE'];
+    const CLAWD_INTERACT_MS = 520;
+    const CLAWD_ERROR_MS = 1600;
+    const CLAWD_DBLCLICK_MS = 280;
+    const CLAWD_PARACHUTE_HEIGHT = 80;
+    const CLAWD_PARACHUTE_SPEED = 76;
+    const CLAWD_ACTIONS = ['LAPTOP', 'DESKTOP', 'THINKING_POSE', 'MUSIC', 'HAPPY', 'HULA', 'WAVE'];
     const CLAWD_THINKING_FRAMES = ['·', '✢', '✳', '∗', '✻', '✽', '✻', '∗', '✳', '✢'];
     const CLAWD_ERROR_OFFSETS = [-2, 2, -2, 2, 0];
 
-    function parseClawdGrid(rows) {
-      return rows.map(line => line.split(''));
+    // Build a 48x36 fine-pixel frame (2px/cell = 96x72 SVG) anchored to Clawd's
+    // fixed 24x16 standing box at cols 14..37, rows 20..35 (48x32px).
+    // When mirror=true, x=0..23 maps to cols 37..14 so props at x>=24 extend to
+    // Clawd's LEFT along the chat composer's top edge without shifting Clawd's feet.
+    function buildClawdFrame(patchRows, options = {}) {
+      const anchorLeft = options.anchorLeft ?? 0;
+      const mirror = options.mirror === true;
+      const bottomRow = options.bottomRow ?? (CLAWD_ROWS - 1);
+      const grid = Array.from({ length: CLAWD_ROWS }, () => Array(CLAWD_COLS).fill('.'));
+      const topRow = bottomRow - patchRows.length + 1;
+      for (let py = 0; py < patchRows.length; py += 1) {
+        const gy = topRow + py;
+        if (gy < 0 || gy >= CLAWD_ROWS) continue;
+        const line = patchRows[py];
+        for (let px = 0; px < line.length; px += 1) {
+          const ch = line[px];
+          if (ch === '.') continue;
+          const gx = mirror
+            ? (CLAWD_ANCHOR_X + CLAWD_BODY_COLS - 1) - (px - anchorLeft)
+            : CLAWD_ANCHOR_X + (px - anchorLeft);
+          if (gx >= 0 && gx < CLAWD_COLS) grid[gy][gx] = ch;
+        }
+      }
+      if (Array.isArray(options.overlays)) {
+        for (const ov of options.overlays) {
+          for (let oy = 0; oy < ov.rows.length; oy += 1) {
+            const gy = ov.y + oy;
+            if (gy < 0 || gy >= CLAWD_ROWS) continue;
+            const line = ov.rows[oy];
+            for (let ox = 0; ox < line.length; ox += 1) {
+              const ch = line[ox];
+              if (ch !== '.' && ov.x + ox >= 0 && ov.x + ox < CLAWD_COLS) {
+                grid[gy][ov.x + ox] = ch;
+              }
+            }
+          }
+        }
+      }
+      return grid;
     }
 
-    // Authentic chunky 13x8 Clawd silhouette grounded on row 15 inside a 24x16 canvas:
-    // 9px head, solid dark #141413 eyes, 2x2 side arms, and 4 stubby 2px-tall legs.
-    const CLAWD_BASE_MATRIX = parseClawdGrid([
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '.......CCCCCCCCC........',
-      '.......CECCCCCEC........',
-      '.....CCCCCCCCCCCCC......',
-      '.....CCCCCCCCCCCCC......',
-      '.......CCCCCCCCC........',
-      '.......CCCCCCCCC........',
-      '.......C.C...C.C........',
-      '.......C.C...C.C........',
+    // Authentic 24x16 fine-pixel standing Clawd (48x32px at 2px/cell):
+    // 16-col torso, 4-col side arms, 2x2 solid #141413 eyes, four 2x4 legs.
+    const CLAWD_STAND_PATCH = [
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCEECCCCCCCCEECC....',
+      '....CCEECCCCCCCCEECC....',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+    ];
+    const CLAWD_BASE_MATRIX = buildClawdFrame(CLAWD_STAND_PATCH);
+
+    const CLAWD_SQUASH_MATRIX = buildClawdFrame([
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCEECCCCCCCCEECC....',
+      '....CCEECCCCCCCCEECC....',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      'CCCCCCCCCCCCCCCCCCCCCCCC',
+      '....CCCCCCCCCCCCCCCC....',
+      '...CCCCCCCCCCCCCCCCCC...',
+      '...CC..CCCCCCCCCC..CC...',
+      '...CCC.CCC....CCC.CCC...',
+      '....CC..CC....CC..CC....',
     ]);
 
-    const CLAWD_SQUASH_MATRIX = parseClawdGrid([
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '.......CCCCCCCCC........',
-      '.......CECCCCCEC........',
-      '.....CCCCCCCCCCCCC......',
-      '.....CCCCCCCCCCCCC......',
-      '.......CCCCCCCCC........',
-      '.......CCCCCCCCC........',
-      '.......C.C...C.C........',
-    ]);
-
-    const CLAWD_JUMP_AIR_MATRIX = parseClawdGrid([
-      '........................',
-      '........................',
-      '........................',
-      '.......CC.....CC........',
-      '.......CC.....CC........',
-      '.......CCCCCCCCC........',
-      '.......CECCCCCEC........',
-      '.......CCCCCCCCC........',
-      '.......CCCCCCCCC........',
-      '.......CCCCCCCCC........',
-      '.......CCCCCCCCC........',
-      '.......C.C...C.C........',
-      '.......C.C...C.C........',
-      '........................',
-      '........................',
-      '........................',
-    ]);
-
-    const CLAWD_WALK_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......SSCCCCCCC........',
-        '.......SSCCECCEC........',
-        '.....SSCCCCCCCCCCC......',
-        '.....SSCCCCCCCCCCC......',
-        '.......SSCCCCCCC........',
-        '.......SSCCCCCCC........',
-        '......S..C...C..C.......',
-        '......S..C...C..C.......',
+    // Idle in-place micro-animations (feet stay anchored on cols 14..37, row 35):
+    // 1) LookingAround: turn head left (right dark shadow) -> turn right -> center
+    const CLAWD_IDLE_LOOK_FRAMES = [
+      buildClawdFrame([
+        '.....CCCCCCCCCCCCCC.....',
+        '....CEECCCCC..CCEECCS...',
+        '....CEECCCCCCCCCEECCS...',
+        '....CCCCCCCCCCCCCCCCS...',
+        '....CCCCCCCCCCCCCCCCS...',
+        '.CCSCCCCCCCCCCCCCCCCCCCS',
+        '.CCSCCCCCCCCCCCCCCCCCCCS',
+        '.CCSCCCCCCCCCCCCCCCCCCCS',
+        '.CCSCCCCCCCCCCCCCCCCCCCS',
+        '....CCCCCCCCCCCCCCCCS...',
+        '....CCCCCCCCCCCCCCCCS...',
+        '....CCCCCCCCCCCCCCCCS...',
+        '....CC..CC....CC..CCS...',
+        '....CC..CC....CC..CCS...',
+        '....CC..CC....CC..CCS...',
+        '....CC..CC....CC..CCS...',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......SSCCCCCCC........',
-        '.......SSCCECCEC........',
-        '.....SSCCCCCCCCCCC......',
-        '.....SSCCCCCCCCCCC......',
-        '.......SSCCCCCCC........',
-        '.......S.C...C.C........',
-        '.......S.....C..........',
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....EECCCCCCCCEECCSS....',
+        '....EECCCCCCCCEECCSS....',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CC..CC....CC..SS....',
+        '....CC..CC....CC..SS....',
+        '....CC..CC....CC..SS....',
+        '....CC..CC....CC..SS....',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......SSCCCCCCC........',
-        '.......SSCCECCEC........',
-        '.....SSCCCCCCCCCCC......',
-        '.....SSCCCCCCCCCCC......',
-        '.......SSCCCCCCC........',
-        '.......SSCCCCCCC........',
-        '.......S.C...C.C........',
-        '........S.C.C.C.........',
-      ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......SSCCCCCCC........',
-        '.......SSCCECCEC........',
-        '.....SSCCCCCCCCCCC......',
-        '.....SSCCCCCCCCCCC......',
-        '.......SSCCCCCCC........',
-        '.......S.C...C.C........',
-        '.........C.....C........',
-      ]),
+      CLAWD_BASE_MATRIX,
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....EECCCCCCCCEECCSS....',
+        '....EECCCCCCCCEECCSS....',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '..CSCCCCCCCCCCCCCCCCCCSS',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CCCCCCCCCCCCCCSS....',
+        '....CC..CC....CC..SS....',
+        '....CC..CC....CC..SS....',
+        '....CC..CC....CC..SS....',
+        '....CC..CC....CC..SS....',
+      ], { mirror: true }),
+      CLAWD_SQUASH_MATRIX,
+      CLAWD_BASE_MATRIX,
     ];
 
-    const CLAWD_LAPTOP_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '....SSCCCCCCC.........L.',
-        '....SSCCECCCE........AL.',
-        '....SSCCCCCCCCC.....GAL.',
-        '....SSCCCCCCCCCC...AGAL.',
-        '....SSCCCCCCCCCCC..AAAL.',
-        '....SSCCCCCCCCC...KKKLL.',
-        '....S.C...C.C..KKKKKKKK.',
-        '....S.C...C.C..LLLLLLLL.',
+    // 2) Swaying in place: gentle crouch + slight torso lean left/right without walking away
+    const CLAWD_IDLE_SWAY_FRAMES = [
+      CLAWD_SQUASH_MATRIX,
+      buildClawdFrame([
+        '...CCCCCCCCCCCCCCCC.....',
+        '...CCCCCCCCCCCCCCCC.....',
+        '...CCEECCCCCCCCEECC.....',
+        '...CCEECCCCCCCCEECC.....',
+        'CCCCCCCCCCCCCCCCCCCCCCC.',
+        'CCCCCCCCCCCCCCCCCCCCCCC.',
+        'CCCCCCCCCCCCCCCCCCCCCCC.',
+        'CCCCCCCCCCCCCCCCCCCCCCC.',
+        '...CCCCCCCCCCCCCCCC.....',
+        '...CCCCCCCCCCCCCCCC.....',
+        '...CCCCCCCCCCCCCCCC.....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '....SSCCCCCCC.........L.',
-        '....SSCCECCCE........GL.',
-        '....SSCCCCCCCCC.....AAL.',
-        '....SSCCCCCCCCCCC..AGAL.',
-        '....SSCCCCCCCCCC...GAAL.',
-        '....SSCCCCCCCCC...KKKLL.',
-        '....S.C...C.C..KKKKKKKK.',
-        '....S.C...C.C..LLLLLLLL.',
+      CLAWD_SQUASH_MATRIX,
+      buildClawdFrame([
+        '.....CCCCCCCCCCCCCCCC...',
+        '.....CCCCCCCCCCCCCCCC...',
+        '.....CCEECCCCCCCCEECC...',
+        '.....CCEECCCCCCCCEECC...',
+        '.CCCCCCCCCCCCCCCCCCCCCCC',
+        '.CCCCCCCCCCCCCCCCCCCCCCC',
+        '.CCCCCCCCCCCCCCCCCCCCCCC',
+        '.CCCCCCCCCCCCCCCCCCCCCCC',
+        '.....CCCCCCCCCCCCCCCC...',
+        '.....CCCCCCCCCCCCCCCC...',
+        '.....CCCCCCCCCCCCCCCC...',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '....SSCCCCCCC.........L.',
-        '....SSCCECCCE........AL.',
-        '....SSCCCCCCCCC.....AAL.',
-        '....SSCCCCCCCCCC...GAAL.',
-        '....SSCCCCCCCCCCC..AGAL.',
-        '....SSCCCCCCCCC...KKKLL.',
-        '....S.C...C.C..KKKKKKKK.',
-        '....S.C...C.C..LLLLLLLL.',
-      ]),
+      CLAWD_BASE_MATRIX,
     ];
 
+    // Authentic 1:1 Claude Laptop animation (mirrored so Clawd stays fixed at the
+    // top-right of the composer, turns LEFT toward the composer interior, pulls out
+    // the minimalist 1px/2px #8b8b8b line-art laptop, sets it on the left composer
+    // edge, crouches, types rapidly, and packs it away on exit).
+    const CLAWD_LAPTOP_IN_FRAMES = [
+      // 0: crouch & squint-blink before pulling out laptop
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        'CCCCCCCCCCCCCCCCCCCC..............',
+        'CCCCCCCCCCCCCCCCCCCC..............',
+        '......EEECCCCCCCEECC..............',
+        '....CCCCCCCCCCCCCCCCCCC...........',
+        '....CCCCCCCCCCCCCCCCCCC...........',
+        '....CCCCCCCCCCCCCCCCCC............',
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+      ], { mirror: true }),
+      // 1: pull minimalist line-art laptop up from behind head
+      buildClawdFrame([
+        '..........................L.......',
+        '..........................L.......',
+        '..........................L.......',
+        '..........................L.......',
+        '.....................LLLLLL.......',
+        '....................CCCC..........',
+        '....CCCCCCCCCCCCCCCCCCCC..........',
+        '....CCCCCCCCCCCCCCCCCCCC..........',
+        '....CCEECCCCCCCCEECCCCCC..........',
+        '....CCEECCCCCCCCEECC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        'CCCCCCCCCCCCCCCCCCCC..............',
+        'CCCCCCCCCCCCCCCCCCCC..............',
+        'CCCCCCCCCCCCCCCCCCCC..............',
+        'CCCCCCCCCCCCCCCCCCCC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+      ], { mirror: true }),
+      // 2: swing laptop forward and unfold lid
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CCCCCCCCCCCCCCCC..............',
+        '....CCEECCCCCCCCEECC..........LL..',
+        'CCCCCCEECCCCCCCCEECC.........LLLL.',
+        'CCCCCCCCCCCCCCCCCCCCCC......LLLL..',
+        'CCCCCCCCCCCCCCCCCCCCCCC....LLLL...',
+        'CCCCCCCCCCCCCCCCCCCCCCLLLLLLLL....',
+        '....CCCCCCCCCCCCCCCCCCLLLLLL......',
+        '....CCCCCCCCCCCCCCCCCCCC..........',
+        '....CCCCCCCCCCCCCCCCCCCC..........',
+        '....CCCCCCCCCCCCCCCC.... ..........'.replace(' ', ''),
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+        '....CC..CC....CC..CC..............',
+      ], { mirror: true }),
+      // 3: excited hop with raised arms as open line-art laptop lands on composer edge
+      buildClawdFrame([
+        '........CCCC......CCCC............',
+        '........CCCC......CCCC............',
+        '.......CCCCC......CCCCC...........',
+        '.....SSCCCCCCCCCCCCCCCC...........',
+        '.....SSCCCCCCCCCCCCCCCC...........',
+        '.....SSCCCCCCCCCCCCCCCC...........',
+        '.....SSCCCCCCCCCCCCCC.............',
+        '.....SSCEECCCCCCCCEEC.............',
+        '.....SSCEECCCCCCCCEEC.............',
+        '.....SSCCCCCCCCCCCCCC.............',
+        '.....SSCCCCCCCCCCCCCC.............',
+        '.....SSCCCCCCCCCCCCCC.............',
+        '.....SSCCCCCCCCCCCCCC.............',
+        '.....SSCCCCCCCCCCCCCC...........L.',
+        '.....SSCCCCCCCCCCCCCC..........LL.',
+        '.....SSCCCCCCCCCCCCCC.........LL..',
+        '.....SC..CC....CC..CC........LL...',
+        '.....SC..CC....CC..CC.......LL....',
+        '.....SC..CC....CC..CC..LLLLLL.....',
+        '.....SC..CC....CC..CC.............',
+      ], { mirror: true }),
+      // 4: settle into side-profile typing crouch facing the laptop
+      buildClawdFrame([
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCCS...........',
+        '......SSSSCCCCCCCCCCCCSCC.........',
+        '......SSSSCCEECCCCCCEESCCC........',
+        '......SSSSCCEECCCCCCEESCCC........',
+        '......SSSSCCCCCCCCCCCCSSSC........',
+        '......SSSSCCCCCCCCCCCCSSSS........',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCCCCCC......L.',
+        '......SSSSCCCCCCCCCCCCCCCC.....LL.',
+        '......SS..CC....CC..CCCCCC....LL..',
+        '......SS..CC....CC..CCCCCC...LL...',
+        '.....SSS.CCC...CCC.CCCCCCC..LL....',
+        '.....SS..CC....CC..CC..LLLLLL.....',
+      ], { mirror: true }),
+    ];
+
+    const CLAWD_LAPTOP_LOOP_FRAMES = [
+      // Loop 0: paws poised, laptop crisp 45-deg screen + flat base
+      buildClawdFrame([
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCCCCC.........',
+        '......SSSSCCCCCCCCCCCCCCCS......L.',
+        '......SSSSCCCCCCCCCCCCCCCS.....LL.',
+        '......SSSSCCCCCCCCCCCCCCCS....LL..',
+        '......SSSSCCCCCCCCCCCCSSSS...LL...',
+        '......SS..CC....CC..CC......LL....',
+        '.....SSS.CCC...CCC.CCC.LLLLLL.....',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+      // Loop 1: strike keys! Paws dip with shadow, laptop base presses flush to composer
+      buildClawdFrame([
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCCCCCCCCCCCCCC.........',
+        '......SSSSCCCCCCCCCCCCCCC.........',
+        '......SSSSCCCCCCCCCCCCCCC.........',
+        '......SSSSCCCCCCCCCCCCCCC.......L.',
+        '......SSSSCCCCCCCCCCCC.........LL.',
+        '......SSSSCCCCCCCCCCCCSSSS....LL..',
+        '......SS..CC....CC..CCSSSS...LL...',
+        '.....SSS.CCC...CCC.CCCSSSS..LL....',
+        '.....SS..CC....CC..CC..LLLLLL.....',
+      ], { mirror: true }),
+      // Loop 2: rapid alternating paw tap
+      buildClawdFrame([
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCCCCCC........',
+        '......SSSSCCCCCCCCCCCCCCCC......L.',
+        '......SSSSCCCCCCCCCCCCCCSS.....LL.',
+        '......SSSSCCCCCCCCCCCC..SS....LL..',
+        '......SSSSCCCCCCCCCCCCCCC....LL...',
+        '......SS..CC....CC..CCCCC...LL....',
+        '.....SSS.CCC...CCC.CCC..LLLLLL....',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+      // Loop 3: second keystroke press
+      buildClawdFrame([
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCEECCCCCCEE............',
+        '......SSSSCCCCCCCCCCCC............',
+        '......SSSSCCCCCCCCCCCCSSSS........',
+        '......SSSSCCCCCCCCCCCCSSSS......L.',
+        '......SSSSCCCCCCCCCCCCCCCC.....LL.',
+        '......SSSSCCCCCCCCCCCCCCCC....LL..',
+        '......SSSSCCCCCCCCCCCCCCCC...LL...',
+        '......SS..CC....CC..CC..CC..LL....',
+        '.....SSS.CCC...CCC.CCC..LLLLLL....',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+    ];
+
+    const CLAWD_LAPTOP_OUT_FRAMES = [
+      // Out 0: fold laptop lid shut
+      buildClawdFrame([
+        '.....SSSSCCCCCCCCCCCC.............',
+        '.....SSSSCCCCCCCCCCCCS............',
+        '.....SSSSCCEECCCCCCEESCC..........',
+        '.....SSSSCCEECCCCCCEESCC.......L..',
+        '.....SSSSCCCCCCCCCCCCSSSC.....LL..',
+        '.....SSSSCCCCCCCCCCCCSSSS....LL...',
+        '.....SSSSCCCCCCCCCCCCCC.....LL....',
+        '.....SSSSCCCCCCCCCCCCCCCC..LL.....',
+        '.....SSSSCCCCCCCCCCCCCCCCLLL......',
+        '......SS..CC....CC.CCCCCCC........',
+        '......SS..CC....CC..CCCCCC........',
+        '.....SSS.CCC...CCC.CCCCCCC........',
+        '.....SS..CC....CC..CC.............',
+      ], { mirror: true }),
+      // Out 1: tuck folded laptop behind back & turn front
+      buildClawdFrame([
+        '....SSCCCCCCCCCCCCCC..............',
+        '....SSCCCCCCCCCCCCCC..............',
+        '....SSCCEECCCCCCCCEE..............',
+        '....SSSSEECCCCCCCCEE..............',
+        '..CCCCCSCCCCCCCCCCCCCCLL..........',
+        '..CCCCCSCCCCCCCCCCCCCCCLL.........',
+        '..CCCCCSCCCCCCCCCCCCCCCCLL........',
+        '....SSSSCCCCCCCCCCCCCCCCLL........',
+        '....SSCCCCCCCCCCCCCCCLLLL.........',
+        '....SSCCCCCCCCCCCCCC..............',
+        '....SS..CC....CC..CC..............',
+        '....SS..CC....CC..CC..............',
+        '....SS..CC....CC..CC..............',
+        '....SS..CC....CC..CC..............',
+      ], { mirror: true }),
+      CLAWD_SQUASH_MATRIX,
+    ];
+
+    // Retro teal CRT Desktop (mirrored to face LEFT so monitor sits cleanly on the composer)
     const CLAWD_DESKTOP_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '..SSCCCCCCC....TTTTTTT..',
-        '..SSCCECCCE...TBBBBBBT..',
-        '..SSCCCCCCC...TBGGGBBT..',
-        '..SSCCCCCCCC..TBBGGBBT..',
-        '..SSCCCCCCCCC.TBBBBBBT..',
-        '..SSCCCCCCCCC..DDDDDD...',
-        '..S.C..C..C.CKKKKKKKK...',
-        '..S.C..C..C..TTTTTTTT...',
-      ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '..SSCCCCCCC....TTTTTTT..',
-        '..SSCCECCCE...TBBBBBBT..',
-        '..SSCCCCCCC...TBBGGBBT..',
-        '..SSCCCCCCCCC.TBGBGGBT..',
-        '..SSCCCCCCCC..TBBBBBBT..',
-        '..SSCCCCCCCC...DDDDDD...',
-        '..S.C..C..C..KKKKKKKK...',
-        '..S.C..C..C..TTTTTTTT...',
-      ]),
+      buildClawdFrame([
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCEECCCCCCCCE...............',
+        '.....SSSCCEECCCCCCCCE.....MMMMMMTT..',
+        '.....SSSCCCCCCCCCCCCC....MDDDDDDMTTT.',
+        '.....SSSCCCCCCCCCCCCCSSS.MDGDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSS.MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSSMDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCSSSSSMDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MMMMMMTTTTT.',
+        '.....SSSCCCCCCCCCCCCCC...TTTTTDDDD..',
+        '.....SS..CC....CCCSCCCCMMMMMMTTTTTTT',
+        '....SSS.CCC...CCC.CSSCCMTMTTMTTTTTTT',
+        '....SS..CC....CC..CCMTMTMTTTMTTTTTTT',
+      ], { mirror: true }),
+      buildClawdFrame([
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCCCCCCCCCCCC...............',
+        '.....SSSCCEECCCCCCCCE...............',
+        '.....SSSCCEECCCCCCCCE.....MMMMMMTT..',
+        '.....SSSCCCCCCCCCCCCC....MDGGGGDMTTT.',
+        '.....SSSCCCCCCCCCCCCCSSS.MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSS.MDGGDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCSSSMDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCSSSSSMDDDDDDMTTTT',
+        '.....SSSCCCCCCCCCCCCCC..MMMMMMTTTTT.',
+        '.....SSSCCCCCCCCCCCCCC...TTTTTDDDD..',
+        '.....SS..CC....CCCCCCCCMMMMMMTTTTTTT',
+        '....SSS.CCC...CCC.CCCCCMTMTTMTTTTTTT',
+        '....SS..CC....CC..CCMTMTMTTTMTTTTTTT',
+      ], { mirror: true }),
     ];
 
+    // Authentic Thinking bubble pose: head tilt + floating pixel thought bubbles (· -> o -> O)
+    const CLAWD_THINKING_BUBBLE_FRAMES = [
+      buildClawdFrame(CLAWD_STAND_PATCH, {
+        overlays: [{ x: 14, y: 15, rows: ['II', 'II'] }],
+      }),
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '...CCEECCCCCCCCEECCC....',
+        '...CCEECCCCCCCCEECCC....',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [
+          { x: 15, y: 16, rows: ['II'] },
+          { x: 11, y: 10, rows: ['.II.', 'I..I', 'I..I', '.II.'] },
+        ],
+      }),
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CE..ECCCCCCE..EC....',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [
+          { x: 15, y: 16, rows: ['II'] },
+          { x: 12, y: 11, rows: ['.II.', 'I..I', '.II.'] },
+          { x: 8, y: 3, rows: ['..IIII..', '.I....I.', 'I......I', 'I......I', '.I....I.', '..IIII..'] },
+        ],
+      }),
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CE..ECCCCCCE..EC....',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [
+          { x: 9, y: 2, rows: ['..IIII..', '.I....I.', 'I......I', '.I....I.', '..IIII..'] },
+        ],
+      }),
+    ];
+
+    // Music jamming: pixel headphones + happy crescent eyes (^ ^) + floating eighth notes
+    const CLAWD_MUSIC_FRAMES = [
+      buildClawdFrame([
+        '.....IIIIIIIIIIIIII.....',
+        '....IICCCCCCCCCCCCII....',
+        '...IIICCCCCCCCCCCCIII...',
+        '..IIIICCEECCCCCCEEIIII..',
+        '..IIICE..ECCCCE..ECIII..',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '...CCCCCCCCCCCCCCCCCC...',
+        '...CC..CC....CC..CC.....',
+        '...CC..CC....CC..CC.....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [{ x: 10, y: 11, rows: ['..IIII', '..I..I', '..I..I', 'III..I', 'II..II'] }],
+      }),
+      buildClawdFrame([
+        '.....IIIIIIIIIIIIII.....',
+        '....IICCCCCCCCCCCCII....',
+        '...IIICCCCCCCCCCCCIII...',
+        '..IIIICCEECCCCCCEEIIII..',
+        '..IIICE..ECCCCE..ECIII..',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '.....CCCCCCCCCCCCCCCCCC.',
+        '.....CC..CC....CC..CC...',
+        '.....CC..CC....CC..CC...',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [{ x: 36, y: 9, rows: ['..IIII', '..I..I', 'III..I', 'II..II'] }],
+      }),
+    ];
+
+    // Happy celebration: crescent smile eyes (^ ^) + raised arms + twinkling pixel sparkles (+)
+    const CLAWD_HAPPY_FRAMES = [
+      buildClawdFrame([
+        'CCC..................CCC',
+        'CCC..................CCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '..CCCCEECCCCCCCCEECCCC..',
+        '....CE..ECCCCCCE..EC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [
+          { x: 9, y: 14, rows: ['.I.', 'III', '.I.'] },
+          { x: 39, y: 11, rows: ['.I.', 'III', '.I.'] },
+        ],
+      }),
+      buildClawdFrame([
+        'CCC..................CCC',
+        'CCC..................CCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '..CCCCEECCCCCCCCEECCCC..',
+        '....CE..ECCCCCCE..EC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '........................',
+      ], {
+        overlays: [
+          { x: 8, y: 11, rows: ['..I..', '..I..', 'IIIII', '..I..', '..I..'] },
+          { x: 40, y: 15, rows: ['.I.', 'III', '.I.'] },
+        ],
+      }),
+    ];
+
+    // Hula skirt (30x16, anchorLeft=3 so Clawd's feet stay fixed at cols 14..37)
     const CLAWD_HULA_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '......CCCCCCCCC.........',
-        '......CECCCCCEC.........',
-        '....CCCCCCCCCCCCC.......',
-        '....CCCCCCCCCCCCC.......',
-        '......VVUVVVUVV.........',
-        '.....VVUVVVUVVV.........',
-        '......C.C...C.C.........',
-        '......C.C...C.C.........',
-      ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........CCCCCCCCC.......',
-        '........CECCCCCEC.......',
-        '......CCCCCCCCCCCCC.....',
-        '......CCCCCCCCCCCCC.....',
-        '........VVUVVVUVV.......',
-        '........VVVUVVVUV.......',
-        '........C.C...C.C.......',
-        '........C.C...C.C.......',
-      ]),
+      buildClawdFrame([
+        '.........SCCCCCCCCCCCCCCC.....',
+        '.........SCCCCCCCCCCCCCCC.....',
+        '.........SCCEECCCCCCCCEEC.....',
+        '.....SCCCCCE..ECCCCCCE..ESCCC.',
+        '.....SCCCCCCCCCCCCCCCCCCCSCCC.',
+        '.....SCCCCCCCCCCCCCCCCCCCSCCC.',
+        '.....SCCCCCCCCCCCCCCCCCCCSCCC.',
+        '........SSCCCCCCCCCCCCCCC.....',
+        '........SSCCCCCCCCCCCCCCC.....',
+        '........SSCCCCCCCCCCCCCCC.....',
+        '........UUUUUUUUUUUUUUUUU.....',
+        '........UYUVUVYUVVUYVUVUUY.Y..',
+        '........UYUVUVYUVVUYVUUVUUY...',
+        '........CCYUVUVYUVVUYVVCC.....',
+        '.......CCC.CCC...CCC.CC.......',
+        '.......CC..CC....CC..CC.......',
+      ], { anchorLeft: 3 }),
+      buildClawdFrame([
+        '..........SCCCCCCCCCCCCCCC....',
+        '..........SCCCCCCCCCCCCCCC....',
+        '..........SCCEECCCCCCCCEEC....',
+        '..........SCE..ECCCCCCE..E....',
+        '......SCCCCCCCCCCCCCCCCCCCSCCC',
+        '......SCCCCCCCCCCCCCCCCCCCSCCC',
+        '......SCCCCCCCCCCCCCCCCCCCSCCC',
+        '......SCCCCCCCCCCCCCCCCCCCSCCC',
+        '.........SSCCCCCCCCCCCCCCC....',
+        '.........SSCCCCCCCCCCCCCCC....',
+        '.........UUUUUUUUUUUUUUUUU....',
+        '.........YUUVUVYUVVUYVUVUY....',
+        '........YCUCCVUVYUVVUYVUVUY...',
+        '.......YCUCCVUVYUVVUYVUVUY....',
+        '.......CCC.CCC...CCC.CCC......',
+        '.......CC..CC....CC..CC.......',
+      ], { anchorLeft: 3 }),
     ];
 
+    // Waving in place (24x20, authentic raised right paw with SSSS wrist crease)
     const CLAWD_WAVE_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '................CC......',
-        '................CC......',
-        '.......CCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.....CCCCCCCCCCC........',
-        '.....CCCCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......C.C...C.C........',
-        '.......C.C...C.C........',
+      buildClawdFrame([
+        '................CCCC....',
+        '................CCCC....',
+        '................SSSS....',
+        '............CCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCEECC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCEECCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.................CC.....',
-        '................CC......',
-        '.......CCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.....CCCCCCCCCCC........',
-        '.....CCCCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......C.C...C.C........',
-        '.......C.C...C.C........',
-      ]),
-    ];
-
-    const CLAWD_DANCE_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.....CC.................',
-        '.....CCCCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.......CCCCCCCCCCC......',
-        '.......CCCCCCCCCCC......',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '......C..C...C..C.......',
-        '......C..C...C..C.......',
-      ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.................CC.....',
-        '.......CCCCCCCCCCC......',
-        '.......CECCCCCEC........',
-        '.....CCCCCCCCCCC........',
-        '.....CCCCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '........C.C.C.C.........',
-        '........C.C.C.C.........',
-        '........................',
+      buildClawdFrame([
+        '..............CCCC......',
+        '..............CCCC......',
+        '...............SSSS.....',
+        '............CCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCEECC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCEECCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        'CCCCCCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
       ]),
     ];
 
+    // Single-click directional poke & jump reactions
+    const CLAWD_POKE_LEFT_MATRIX = buildClawdFrame([
+      '......CCCCCCCCCCCCCCCC..',
+      '......CCCCCCCCCCCCCCCC..',
+      '......CCEECCCCCCCCEECC..',
+      '......CE..ECCCCCCE..EC..',
+      '..CCCCCCCCCCCCCCCCCCCCCC',
+      '..CCCCCCCCCCCCCCCCCCCCCC',
+      '..CCCCCCCCCCCCCCCCCCCCCC',
+      '..CCCCCCCCCCCCCCCCCCCCCC',
+      '......CCCCCCCCCCCCCCCC..',
+      '......CCCCCCCCCCCCCCCC..',
+      '......CCCCCCCCCCCCCCCC..',
+      '.....CCCCCCCCCCCCCCCC...',
+      '.....CC..CC....CC..CC...',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+    ]);
+    const CLAWD_POKE_RIGHT_MATRIX = buildClawdFrame([
+      '..CCCCCCCCCCCCCCCC......',
+      '..CCCCCCCCCCCCCCCC......',
+      '..CCEECCCCCCCCEECC......',
+      '..CE..ECCCCCCE..EC......',
+      'CCCCCCCCCCCCCCCCCCCCCC..',
+      'CCCCCCCCCCCCCCCCCCCCCC..',
+      'CCCCCCCCCCCCCCCCCCCCCC..',
+      'CCCCCCCCCCCCCCCCCCCCCC..',
+      '..CCCCCCCCCCCCCCCC......',
+      '..CCCCCCCCCCCCCCCC......',
+      '..CCCCCCCCCCCCCCCC......',
+      '...CCCCCCCCCCCCCCCC.....',
+      '...CC..CC....CC..CC.....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+    ]);
+    const CLAWD_JUMP_AIR_MATRIX = buildClawdFrame([
+      '....CCCC........CCCC....',
+      '....CCCC........CCCC....',
+      '....CCCC........CCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCEECCCCCCCCEECC....',
+      '....CE..ECCCCCCE..EC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CCCCCCCCCCCCCCCC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+      '....CC..CC....CC..CC....',
+      '........................',
+      '........................',
+      '........................',
+    ]);
+
+    // Picked up / Dragging (authentic img-36 pose: crisp right-angle raised arms, tall wide eyes, dangling legs)
     const CLAWD_DRAG_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......CCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.....CCCCCCCCCCCCC......',
-        '.....CCCCCCCCCCCCC......',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '......C..C...C..C.......',
-        '.....C....C.C....C......',
+      buildClawdFrame([
+        'CCC..................CCC',
+        'CCC..................CCC',
+        'CCC..................CCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '..CCCCEECCCCCCCCEECCCC..',
+        '....CCEECCCCCCCCEECC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '...CC...CC....CC...CC...',
+        '...CC...CC....CC...CC...',
+        '..CC....CC....CC....CC..',
         '........................',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......CCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.....CCCCCCCCCCCCC......',
-        '.....CCCCCCCCCCCCC......',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......C.C...C.C........',
-        '........C.C.C.C.........',
+      buildClawdFrame([
+        'CCC..................CCC',
+        'CCC..................CCC',
+        'CCC..................CCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '..CCCCEECCCCCCCCEECCCC..',
+        '....CCEECCCCCCCCEECC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '.....CC..CC..CC..CC.....',
+        '.....CC..CC..CC..CC.....',
+        '......CC.CC..CC.CC......',
         '........................',
       ]),
     ];
 
+    // Parachuting body (hands raised at cols 18..21 and 30..33, row 15 to hold canopy cords)
     const CLAWD_PARACHUTE_BODY_FRAMES = [
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......CC.....CC........',
-        '.......CC.....CC........',
-        '.......CCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '......C..C...C..C.......',
-        '......C..C...C..C.......',
+      buildClawdFrame([
+        '....CCCC........CCCC....',
+        '....CCCC........CCCC....',
+        '....CCCC........CCCC....',
+        '....CCCC........CCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '...CC...CC....CC...CC...',
+        '...CC...CC....CC...CC...',
+        '..CC....CC....CC....CC..',
         '........................',
       ]),
-      parseClawdGrid([
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '........................',
-        '.......CC.....CC........',
-        '.......CC.....CC........',
-        '.......CCCCCCCCC........',
-        '.......CECCCCCEC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......CCCCCCCCC........',
-        '.......C.C...C.C........',
-        '........C.C.C.C.........',
+      buildClawdFrame([
+        '....CCCC........CCCC....',
+        '....CCCC........CCCC....',
+        '....CCCC........CCCC....',
+        '....CCCC........CCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '.....CC..CC..CC..CC.....',
+        '.....CC..CC..CC..CC.....',
+        '......CC.CC..CC.CC......',
         '........................',
       ]),
     ];
 
-    const CLAWD_PARACHUTE_CANOPY = parseClawdGrid([
-      '......CCWWCCCCWWCC......',
-      '....CCWWWWCCCCWWWWCC....',
-      '...CCCWWWWCCCCWWWWCCC...',
-      '..CCCCWWWWCCCCWWWWCCCC..',
-      '..CCCCWWWWCCCCWWWWCCCC..',
-      '..CCCCWWWWCCCCWWWWCCCC..',
-      '...R.....R....R.....R...',
-      '....R....R....R....R....',
-      '.....R...R....R...R.....',
-      '......R..R....R..R......',
-      '.......RR.....RR........',
-    ]);
+    // 48x22 fine-pixel striped dome parachute canopy; bottom cords converge to cols 18..21 & 30..33
+    const CLAWD_PARACHUTE_CANOPY = [
+      '..................CCCCWWWWCCCC..................',
+      '..............CCCCWWWWCCCCWWWWCCCC..............',
+      '...........CCCWWWWWWCCCCCCCCWWWWWWCCC...........',
+      '.........CCCWWWWWWWWCCCCCCCCWWWWWWWWCCC.........',
+      '........CCCCWWWWWWWWCCCCCCCCWWWWWWWWCCCC........',
+      '.......CCCCCWWWWWWWWCCCCCCCCWWWWWWWWCCCCC.......',
+      '......CCCCCCWWWWWWWWCCCCCCCCWWWWWWWWCCCCCC......',
+      '.....CCCCCCCWWWWWWWWCCCCCCCCWWWWWWWWCCCCCCC.....',
+      '.....CCCCCCCWWWWWWWWCCCCCCCCWWWWWWWWCCCCCCC.....',
+      '.....CCCCCCCWWWWWWWWCCCCCCCCWWWWWWWWCCCCCCC.....',
+      '.....CCCCCWWWWWWWWCCCCCCCCCCCCWWWWWWWWCCCCC.....',
+      '......CC......RR.......RR.......RR......CC......',
+      '.......R.......R.......RR.......R.......R.......',
+      '........R.......R......RR......R.......R........',
+      '.........R......R.....R..R.....R......R.........',
+      '..........R......R....R..R....R......R..........',
+      '...........R.....R...R....R...R.....R...........',
+      '............R.....R..R....R..R.....R............',
+      '.............R....R.R......R.R....R.............',
+      '..............R...R.R......R.R...R..............',
+      '...............R..RR........RR..R...............',
+      '................RRRR........RRRR................',
+    ].map(row => {
+      // Shift canopy +2 cols right so its center aligns with standing body center (col 26 instead of 24)
+      const trimmed = `..${row.slice(0, 46)}`;
+      return trimmed.split('');
+    });
 
-    const CLAWD_ASLEEP_MATRIX = parseClawdGrid([
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '........................',
-      '.......CCCCCCCCC........',
-      '.......CSCCCCCSC........',
-      '.....CCCCCCCCCCCCC......',
-      '.....CCCCCCCCCCCCC......',
-      '.......CCCCCCCCC........',
-      '.......C.C...C.C........',
-    ]);
+    // Error state: crisp 3x3 'x x' dizzy pixel eyes + exclamation '!' above head
+    const CLAWD_ERROR_FRAMES = [
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CE.ECCCCCCCCE.EC....',
+        '....CCECCCCCCCCCCECC....',
+        '....CE.ECCCCCCCCE.EC....',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCCCCCCCCCC',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [{ x: 25, y: 11, rows: ['II', 'II', 'II', 'II', '..', 'II', 'II'] }],
+      }),
+    ];
+
+    // Sleeping state: crouched low on composer with closed slit eyes + pixel Z / z rising
+    const CLAWD_ASLEEP_FRAMES = [
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [{ x: 13, y: 19, rows: ['II'] }],
+      }),
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [
+          { x: 14, y: 20, rows: ['I'] },
+          { x: 10, y: 13, rows: ['IIII', '..I.', '.I..', 'IIII'] },
+        ],
+      }),
+      buildClawdFrame([
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCEECCCCCCCCEECC....',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '.CCCCCCCCCCCCCCCCCCCCCC.',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CCCCCCCCCCCCCCCC....',
+        '....CC..CC....CC..CC....',
+        '....CC..CC....CC..CC....',
+      ], {
+        overlays: [
+          { x: 11, y: 14, rows: ['III', '.I.', 'III'] },
+          { x: 7, y: 6, rows: ['IIIII', '...I.', '..I..', '.I...', 'IIIII'] },
+        ],
+      }),
+    ];
 
     const CLAWD_PALETTE = {
       C: 'currentColor',
       S: 'var(--clawd-shadow, #be684d)',
-      H: 'var(--clawd-highlight, #eb9678)',
       E: '#141413',
-      L: '#c8ccd2',
-      K: '#6e737b',
-      G: '#f5c058',
-      A: '#79c8ff',
-      T: '#4aa387',
-      D: '#2c6655',
-      B: '#192723',
-      V: '#5ca63c',
-      U: '#3d7427',
+      L: 'var(--clawd-laptop, #8b8b8b)',
+      I: 'var(--clawd-ink, #a8a59c)',
+      T: '#378f75',
+      M: '#77c3ab',
+      D: '#0b4539',
+      G: '#efb154',
+      U: '#3a6b1d',
+      V: '#599036',
+      Y: '#7cb456',
       W: 'var(--clawd-canopy, #f4f0e6)',
       R: 'var(--clawd-cord, #9e978d)',
     };
 
     const CLAWD_STATE_KEYS = {
       IDLE: 'clawd.state.idle',
-      WALKING: 'clawd.state.walking',
+      IDLE_LOOK: 'clawd.state.idle',
+      IDLE_SWAY: 'clawd.state.idle',
+      IDLE_WAVE: 'clawd.state.wave',
       THINKING: 'clawd.state.thinking',
+      THINKING_POSE: 'clawd.state.thinking',
       WORKING: 'clawd.state.working',
       WAITING: 'clawd.state.waiting',
       ASLEEP: 'clawd.state.asleep',
       ERROR: 'clawd.state.error',
       INTERACT_JUMP: 'clawd.state.interact',
+      POKE_LEFT: 'clawd.state.poke',
+      POKE_RIGHT: 'clawd.state.poke',
       DRAGGING: 'clawd.state.dragging',
       FALLING: 'clawd.state.falling',
       PARACHUTE: 'clawd.state.parachute',
+      LAPTOP_IN: 'clawd.state.laptop',
       LAPTOP: 'clawd.state.laptop',
+      LAPTOP_OUT: 'clawd.state.laptop',
       DESKTOP: 'clawd.state.desktop',
+      MUSIC: 'clawd.state.music',
+      HAPPY: 'clawd.state.happy',
       HULA: 'clawd.state.hula',
       WAVE: 'clawd.state.wave',
-      DANCE: 'clawd.state.dance',
     };
     const CLAWD_SELECT_SESSIONS = state => state;
     const CLAWD_SELECT_STATUS = state => state;
@@ -925,54 +1422,75 @@ window.__ModuleLoader__.load({
       return 'perched';
     }
 
-    function generateClawdFrame(state, tick, isBlinking) {
-      let source = CLAWD_BASE_MATRIX;
-      if (state === 'ASLEEP') {
-        source = CLAWD_ASLEEP_MATRIX;
-      } else if (state === 'PARACHUTE') {
-        source = CLAWD_PARACHUTE_BODY_FRAMES[Math.abs(tick) % CLAWD_PARACHUTE_BODY_FRAMES.length];
-      } else if (state === 'DRAGGING' || state === 'FALLING') {
-        source = CLAWD_DRAG_FRAMES[Math.abs(tick) % CLAWD_DRAG_FRAMES.length];
-      } else if (state === 'INTERACT_JUMP') {
-        const phase = Math.min(3, Math.max(0, tick));
-        if (phase === 0 || phase === 3) source = CLAWD_SQUASH_MATRIX;
-        else source = CLAWD_JUMP_AIR_MATRIX;
-      } else if (state === 'LAPTOP' || state === 'WORKING') {
-        source = CLAWD_LAPTOP_FRAMES[Math.abs(tick) % CLAWD_LAPTOP_FRAMES.length];
-      } else if (state === 'DESKTOP') {
-        source = CLAWD_DESKTOP_FRAMES[Math.abs(tick) % CLAWD_DESKTOP_FRAMES.length];
-      } else if (state === 'HULA') {
-        source = CLAWD_HULA_FRAMES[Math.abs(tick) % CLAWD_HULA_FRAMES.length];
-      } else if (state === 'WAVE' || state === 'WAITING') {
-        source = CLAWD_WAVE_FRAMES[Math.abs(tick) % CLAWD_WAVE_FRAMES.length];
-      } else if (state === 'DANCE') {
-        source = CLAWD_DANCE_FRAMES[Math.abs(tick) % CLAWD_DANCE_FRAMES.length];
-      } else if (state === 'WALKING') {
-        source = CLAWD_WALK_FRAMES[Math.abs(tick) % CLAWD_WALK_FRAMES.length];
-      } else if ((state === 'IDLE' || state === 'THINKING') && tick % 2 === 1) {
-        source = CLAWD_SQUASH_MATRIX;
-      }
+    // Clawd stays at a fixed station on the composer top-right edge in Claude
+    // rather than wandering across the input bar automatically.
+    function clawdMotionFor() {
+      return { allowed: false, min: 0, max: 0 };
+    }
 
-      const frame = cloneClawdMatrix(source);
-      if (isBlinking && state !== 'ASLEEP') {
-        for (let y = 0; y < frame.length; y += 1) {
-          for (let x = 0; x < frame[y].length; x += 1) {
-            if (frame[y][x] === 'E') frame[y][x] = 'S';
+    function applyNaturalBlink(frame) {
+      // Turn 2x2 square dark eyes into 2x1 horizontal blink slits by filling top eye row with clay 'C'
+      for (let y = 0; y < frame.length - 1; y += 1) {
+        for (let x = 0; x < frame[y].length; x += 1) {
+          if (frame[y][x] === 'E' && frame[y + 1][x] === 'E') {
+            frame[y][x] = 'C';
           }
         }
       }
-      return frame;
     }
 
-    function clawdMotionFor(state) {
-      if (state === 'IDLE' || state === 'WALKING') return { allowed: true, min: 26, max: 46 };
-      return { allowed: false, min: 0, max: 0 };
+    function generateClawdFrame(state, tick, isBlinking) {
+      const idx = Math.abs(tick);
+      let source = CLAWD_BASE_MATRIX;
+      if (state === 'ASLEEP') {
+        source = CLAWD_ASLEEP_FRAMES[idx % CLAWD_ASLEEP_FRAMES.length];
+      } else if (state === 'ERROR') {
+        source = CLAWD_ERROR_FRAMES[idx % CLAWD_ERROR_FRAMES.length];
+      } else if (state === 'PARACHUTE') {
+        source = CLAWD_PARACHUTE_BODY_FRAMES[idx % CLAWD_PARACHUTE_BODY_FRAMES.length];
+      } else if (state === 'DRAGGING' || state === 'FALLING') {
+        source = CLAWD_DRAG_FRAMES[idx % CLAWD_DRAG_FRAMES.length];
+      } else if (state === 'POKE_LEFT') {
+        source = idx === 0 || idx === 3 ? CLAWD_SQUASH_MATRIX : CLAWD_POKE_LEFT_MATRIX;
+      } else if (state === 'POKE_RIGHT') {
+        source = idx === 0 || idx === 3 ? CLAWD_SQUASH_MATRIX : CLAWD_POKE_RIGHT_MATRIX;
+      } else if (state === 'INTERACT_JUMP') {
+        const phase = Math.min(3, Math.max(0, tick));
+        source = (phase === 0 || phase === 3) ? CLAWD_SQUASH_MATRIX : CLAWD_JUMP_AIR_MATRIX;
+      } else if (state === 'LAPTOP_IN') {
+        source = CLAWD_LAPTOP_IN_FRAMES[Math.min(CLAWD_LAPTOP_IN_FRAMES.length - 1, idx)];
+      } else if (state === 'LAPTOP_OUT') {
+        source = CLAWD_LAPTOP_OUT_FRAMES[Math.min(CLAWD_LAPTOP_OUT_FRAMES.length - 1, idx)];
+      } else if (state === 'LAPTOP' || state === 'WORKING') {
+        source = CLAWD_LAPTOP_LOOP_FRAMES[idx % CLAWD_LAPTOP_LOOP_FRAMES.length];
+      } else if (state === 'DESKTOP') {
+        source = CLAWD_DESKTOP_FRAMES[idx % CLAWD_DESKTOP_FRAMES.length];
+      } else if (state === 'THINKING' || state === 'THINKING_POSE') {
+        source = CLAWD_THINKING_BUBBLE_FRAMES[idx % CLAWD_THINKING_BUBBLE_FRAMES.length];
+      } else if (state === 'MUSIC') {
+        source = CLAWD_MUSIC_FRAMES[idx % CLAWD_MUSIC_FRAMES.length];
+      } else if (state === 'HAPPY') {
+        source = CLAWD_HAPPY_FRAMES[idx % CLAWD_HAPPY_FRAMES.length];
+      } else if (state === 'HULA') {
+        source = CLAWD_HULA_FRAMES[idx % CLAWD_HULA_FRAMES.length];
+      } else if (state === 'WAVE' || state === 'WAITING' || state === 'IDLE_WAVE') {
+        source = CLAWD_WAVE_FRAMES[idx % CLAWD_WAVE_FRAMES.length];
+      } else if (state === 'IDLE_LOOK') {
+        source = CLAWD_IDLE_LOOK_FRAMES[Math.min(CLAWD_IDLE_LOOK_FRAMES.length - 1, idx)];
+      } else if (state === 'IDLE_SWAY') {
+        source = CLAWD_IDLE_SWAY_FRAMES[Math.min(CLAWD_IDLE_SWAY_FRAMES.length - 1, idx)];
+      }
+
+      const frame = cloneClawdMatrix(source);
+      if (isBlinking && (state === 'IDLE' || state === 'WAITING' || state === 'LAPTOP' || state === 'WORKING')) {
+        applyNaturalBlink(frame);
+      }
+      return frame;
     }
 
     function ClawdCompanion({ t, useSessions, useSessionStatus }) {
       const petRef = React.useRef(null);
       const hintRef = React.useRef(null);
-      const stateRef = React.useRef('IDLE');
       const reducedMotion = useClawdReducedMotion();
       const reducedMotionRef = React.useRef(reducedMotion);
       reducedMotionRef.current = reducedMotion;
@@ -983,17 +1501,15 @@ window.__ModuleLoader__.load({
       const [frameNow, setFrameNow] = React.useState(() => performance.now());
       const [blinking, setBlinking] = React.useState(false);
       const [asleep, setAsleep] = React.useState(false);
-      const [jumpAt, setJumpAt] = React.useState(0);
+      const [reaction, setReaction] = React.useState(null); // { kind, at }
+      const [idleEmote, setIdleEmote] = React.useState(null); // 'IDLE_LOOK' | 'IDLE_SWAY' | 'IDLE_WAVE'
+      const [laptopPhase, setLaptopPhase] = React.useState('none'); // 'none' | 'in' | 'loop' | 'out'
       const [errorFlash, setErrorFlash] = React.useState(null);
       const [pinnedAction, setPinnedAction] = React.useState(null);
       const [physicsMode, setPhysicsMode] = React.useState('perched');
-      const [walking, setWalking] = React.useState(false);
-      const [facing, setFacing] = React.useState(1);
       const lastErrorRef = React.useRef({ sessionId: null, loaded: false, seq: 0 });
       const animationStartRef = React.useRef(performance.now());
       const previousStateRef = React.useRef('');
-      const physicsModeRef = React.useRef('perched');
-      physicsModeRef.current = physicsMode;
 
       const view = React.useMemo(() => {
         const byId = sessionList?.byId;
@@ -1064,61 +1580,139 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer);
       }, [errorFlash]);
 
-      const triggerJump = React.useCallback(() => {
-        setJumpAt(performance.now());
+      const triggerPoke = React.useCallback((kind = 'INTERACT_JUMP') => {
+        setReaction({ kind, at: performance.now() });
       }, []);
 
-      const cancelJump = React.useCallback(() => {
-        setJumpAt(0);
+      const cancelReaction = React.useCallback(() => {
+        setReaction(null);
       }, []);
 
       const cycleAction = React.useCallback(() => {
-        setJumpAt(0);
+        setReaction(null);
+        setIdleEmote(null);
         setPinnedAction(current => nextClawdAction(current));
       }, []);
 
       React.useEffect(() => {
-        if (!jumpAt) return undefined;
-        const timer = setTimeout(() => setJumpAt(0), CLAWD_INTERACT_MS);
+        if (!reaction) return undefined;
+        const timer = setTimeout(() => setReaction(null), CLAWD_INTERACT_MS);
         return () => clearTimeout(timer);
-      }, [jumpAt]);
+      }, [reaction]);
+
+      // Smooth 1:1 Laptop pull-out ('in') and pack-away ('out') transition choreography
+      const wantsLaptop = physicsMode === 'perched'
+        && !reaction
+        && !errorFlash
+        && !waiting
+        && (pinnedAction === 'LAPTOP' || (!pinnedAction && phase === 'working'));
+
+      React.useEffect(() => {
+        if (reducedMotion) {
+          setLaptopPhase(wantsLaptop ? 'loop' : 'none');
+          return undefined;
+        }
+        if (wantsLaptop) {
+          if (laptopPhase === 'none' || laptopPhase === 'out') {
+            setLaptopPhase('in');
+            const timer = setTimeout(() => setLaptopPhase('loop'), CLAWD_LAPTOP_IN_FRAMES.length * 85);
+            return () => clearTimeout(timer);
+          }
+          return undefined;
+        }
+        if (laptopPhase === 'in' || laptopPhase === 'loop') {
+          setLaptopPhase('out');
+          const timer = setTimeout(() => setLaptopPhase('none'), CLAWD_LAPTOP_OUT_FRAMES.length * 85);
+          return () => clearTimeout(timer);
+        }
+        return undefined;
+      }, [wantsLaptop, laptopPhase, reducedMotion]);
+
+      // Subtle in-place idle emotes (look around / gentle sway / wave) while anchored on the composer
+      const canIdleEmote = physicsMode === 'perched'
+        && !reducedMotion
+        && !reaction
+        && !errorFlash
+        && !waiting
+        && !pinnedAction
+        && phase === 'idle'
+        && !running
+        && !asleep
+        && laptopPhase === 'none';
+
+      React.useEffect(() => {
+        if (!canIdleEmote) {
+          setIdleEmote(null);
+          return undefined;
+        }
+        let cancelled = false;
+        let nextTimer = 0;
+        let doneTimer = 0;
+        const schedule = () => {
+          nextTimer = setTimeout(() => {
+            if (cancelled) return;
+            const r = Math.random();
+            const pick = r < 0.5 ? 'IDLE_LOOK' : r < 0.85 ? 'IDLE_SWAY' : 'IDLE_WAVE';
+            const dur = pick === 'IDLE_LOOK'
+              ? CLAWD_IDLE_LOOK_FRAMES.length * 140
+              : pick === 'IDLE_SWAY'
+                ? CLAWD_IDLE_SWAY_FRAMES.length * 140
+                : 720;
+            setIdleEmote(pick);
+            doneTimer = setTimeout(() => {
+              if (cancelled) return;
+              setIdleEmote(null);
+              schedule();
+            }, dur);
+          }, 6500 + Math.random() * 5500);
+        };
+        schedule();
+        return () => {
+          cancelled = true;
+          clearTimeout(nextTimer);
+          clearTimeout(doneTimer);
+        };
+      }, [canIdleEmote]);
 
       let effectiveState = 'IDLE';
       if (physicsMode === 'parachuting') effectiveState = 'PARACHUTE';
       else if (physicsMode === 'dragging') effectiveState = 'DRAGGING';
       else if (physicsMode === 'falling') effectiveState = 'FALLING';
-      else if (jumpAt) effectiveState = 'INTERACT_JUMP';
+      else if (reaction) effectiveState = reaction.kind;
       else if (errorFlash) effectiveState = 'ERROR';
       else if (waiting) effectiveState = 'WAITING';
+      else if (laptopPhase === 'in') effectiveState = 'LAPTOP_IN';
+      else if (laptopPhase === 'out' && !pinnedAction) effectiveState = 'LAPTOP_OUT';
+      else if (pinnedAction === 'LAPTOP') effectiveState = laptopPhase === 'in' ? 'LAPTOP_IN' : 'LAPTOP';
       else if (pinnedAction) effectiveState = pinnedAction;
-      else if (phase === 'working') effectiveState = 'WORKING';
+      else if (phase === 'working') effectiveState = laptopPhase === 'in' ? 'LAPTOP_IN' : 'WORKING';
       else if (phase === 'thinking' || running) effectiveState = 'THINKING';
       else if (asleep) effectiveState = 'ASLEEP';
-      else if (walking) effectiveState = 'WALKING';
-      stateRef.current = effectiveState;
+      else if (idleEmote) effectiveState = idleEmote;
+
+      const framePeriod = effectiveState === 'LAPTOP_IN' || effectiveState === 'LAPTOP_OUT' ? 85
+        : effectiveState === 'LAPTOP' || effectiveState === 'WORKING' ? 95
+          : effectiveState === 'DESKTOP' ? 240
+            : effectiveState === 'THINKING' || effectiveState === 'THINKING_POSE' ? 320
+              : effectiveState === 'MUSIC' || effectiveState === 'HAPPY' || effectiveState === 'HULA' ? 200
+                : effectiveState === 'WAVE' || effectiveState === 'WAITING' || effectiveState === 'IDLE_WAVE' ? 190
+                  : effectiveState === 'IDLE_LOOK' || effectiveState === 'IDLE_SWAY' ? 140
+                    : effectiveState === 'DRAGGING' || effectiveState === 'FALLING' ? 120
+                      : effectiveState === 'PARACHUTE' ? 240
+                        : effectiveState === 'ERROR' ? 80
+                          : effectiveState === 'INTERACT_JUMP' || effectiveState === 'POKE_LEFT' || effectiveState === 'POKE_RIGHT' ? 125
+                            : effectiveState === 'ASLEEP' ? 650
+                              : 0;
 
       React.useEffect(() => {
-        if (reducedMotion) return undefined;
-        const period = effectiveState === 'THINKING' ? 120
-          : effectiveState === 'WALKING' ? 150
-            : effectiveState === 'LAPTOP' || effectiveState === 'WORKING' ? 190
-              : effectiveState === 'DESKTOP' ? 280
-                : effectiveState === 'HULA' || effectiveState === 'DANCE' ? 220
-                  : effectiveState === 'WAVE' || effectiveState === 'WAITING' ? 240
-                    : effectiveState === 'DRAGGING' || effectiveState === 'FALLING' ? 130
-                      : effectiveState === 'PARACHUTE' ? 260
-                        : effectiveState === 'ERROR' ? 75
-                          : effectiveState === 'INTERACT_JUMP' ? 115
-                            : effectiveState === 'ASLEEP' ? 900
-                              : effectiveState === 'IDLE' ? 700
-                                : 0;
-        if (!period) return undefined;
-        const timer = setInterval(() => setFrameNow(performance.now()), period);
+        if (reducedMotion || !framePeriod) return undefined;
+        const timer = setInterval(() => setFrameNow(performance.now()), framePeriod);
         return () => clearInterval(timer);
-      }, [effectiveState, reducedMotion]);
+      }, [framePeriod, reducedMotion]);
 
       React.useEffect(() => {
-        if (reducedMotion || (effectiveState !== 'IDLE' && effectiveState !== 'WAITING' && effectiveState !== 'THINKING')) {
+        const blinkable = effectiveState === 'IDLE' || effectiveState === 'WAITING' || effectiveState === 'LAPTOP' || effectiveState === 'WORKING';
+        if (reducedMotion || !blinkable) {
           setBlinking(false);
           return undefined;
         }
@@ -1134,7 +1728,7 @@ window.__ModuleLoader__.load({
               setBlinking(false);
               schedule();
             }, 130);
-          }, 2800 + Math.random() * 2400);
+          }, 2800 + Math.random() * 2600);
         };
         schedule();
         return () => {
@@ -1149,40 +1743,11 @@ window.__ModuleLoader__.load({
         animationStartRef.current = performance.now();
       }
       const elapsed = reducedMotion ? 0 : Math.max(0, frameNow - animationStartRef.current);
-      let tick = 0;
-      let isBlinking = false;
-      let spinnerIndex = 0;
-      let sleepChar = 'z';
-      let shakeOffset = 0;
-      if (effectiveState === 'IDLE') {
-        tick = Math.floor(elapsed / 700);
-        isBlinking = blinking && !reducedMotion;
-      } else if (effectiveState === 'WALKING') {
-        tick = Math.floor(elapsed / 150);
-      } else if (effectiveState === 'THINKING') {
-        tick = Math.floor(elapsed / 700);
-        isBlinking = blinking && !reducedMotion;
-        spinnerIndex = Math.floor(elapsed / 120) % CLAWD_THINKING_FRAMES.length;
-      } else if (effectiveState === 'WORKING' || effectiveState === 'LAPTOP') {
-        tick = Math.floor(elapsed / 190);
-      } else if (effectiveState === 'DESKTOP') {
-        tick = Math.floor(elapsed / 280);
-      } else if (effectiveState === 'HULA' || effectiveState === 'DANCE') {
-        tick = Math.floor(elapsed / 220);
-      } else if (effectiveState === 'WAVE' || effectiveState === 'WAITING') {
-        tick = Math.floor(elapsed / 240);
-        isBlinking = blinking && !reducedMotion;
-      } else if (effectiveState === 'DRAGGING' || effectiveState === 'FALLING') {
-        tick = Math.floor(elapsed / 130);
-      } else if (effectiveState === 'PARACHUTE') {
-        tick = Math.floor(elapsed / 260);
-      } else if (effectiveState === 'ASLEEP') {
-        sleepChar = Math.floor(elapsed / 900) % 2 === 0 ? 'z' : 'Z';
-      } else if (effectiveState === 'ERROR') {
-        shakeOffset = CLAWD_ERROR_OFFSETS[Math.min(4, Math.floor(elapsed / 75))];
-      } else if (effectiveState === 'INTERACT_JUMP') {
-        tick = Math.min(3, Math.floor(elapsed / 115));
-      }
+      const tick = framePeriod ? Math.floor(elapsed / framePeriod) : 0;
+      const isBlinking = blinking && !reducedMotion;
+      const shakeOffset = effectiveState === 'ERROR'
+        ? CLAWD_ERROR_OFFSETS[Math.min(4, Math.floor(elapsed / 80))]
+        : 0;
 
       const matrix = generateClawdFrame(effectiveState, tick, isBlinking);
       const stateLabel = t(CLAWD_STATE_KEYS[effectiveState] || CLAWD_STATE_KEYS.IDLE);
@@ -1192,8 +1757,14 @@ window.__ModuleLoader__.load({
       const stateLine = toolLabel ? `${stateLabel} · ${toolLabel}` : stateLabel;
       const actionHint = t('clawd.action');
       const ariaLabel = `${t('clawd.label')} — ${stateLine}. ${actionHint}`;
-      const shouldMirror = effectiveState === 'WALKING' && facing < 0;
       const svgStyle = shakeOffset ? { transform: `translateX(${shakeOffset}px)` } : undefined;
+      const hasTallOverhead = effectiveState === 'THINKING'
+        || effectiveState === 'THINKING_POSE'
+        || effectiveState === 'MUSIC'
+        || effectiveState === 'ASLEEP'
+        || effectiveState === 'HAPPY';
+      const tallRef = React.useRef(hasTallOverhead);
+      tallRef.current = hasTallOverhead;
 
       React.useEffect(() => {
         const pet = petRef.current;
@@ -1207,10 +1778,9 @@ window.__ModuleLoader__.load({
         let vy = 0;
         let tilt = 0;
         let chuteTime = 0;
-        let perchRatio = 0.92;
-        let targetX = null;
-        let nextMoveAt = lastTime + 2200;
-        let speed = 34;
+        // Fixed station offset from the composer's right border (10px in real Claude).
+        // Stays strictly fixed unless the user explicitly drags Clawd along the composer.
+        let rightInset = CLAWD_DEFAULT_RIGHT_INSET;
         let hovered = false;
         let focused = false;
         let dragging = false;
@@ -1223,51 +1793,62 @@ window.__ModuleLoader__.load({
         let lastDragTime = 0;
         let lastClickAt = 0;
         let mode = 'perched';
-        let isWalkingNow = false;
-        let facingDir = 1;
         const hintSize = { width: 0, height: 0 };
         let hintObserver = null;
 
         function setMode(next) {
           if (mode === next) return;
           mode = next;
-          physicsModeRef.current = next;
           setPhysicsMode(next);
         }
 
-        function setWalkingState(next) {
-          if (isWalkingNow === next) return;
-          isWalkingNow = next;
-          setWalking(next);
-        }
-
-        function setFacingState(next) {
-          if (facingDir === next) return;
-          facingDir = next;
-          setFacing(next);
-        }
+        const anchorLeftPx = CLAWD_ANCHOR_X * CLAWD_PIXEL;
+        const anchorCenterPx = (CLAWD_ANCHOR_X + CLAWD_BODY_COLS / 2) * CLAWD_PIXEL;
 
         function measurePerch() {
-          const topSafe = detectDesktopPlatform(document) ? 46 : 8;
+          const topSafe = detectDesktopPlatform(document) ? 44 : 6;
           const card = document.querySelector('[data-composer-card]') || document.querySelector('.GRgSLq_card');
           if (card) {
             const rect = card.getBoundingClientRect();
-            if (rect.width >= 160 && rect.height >= 40 && rect.bottom > topSafe && rect.top < window.innerHeight + 20) {
-              const minX = Math.max(8, rect.left + 12);
-              const maxX = Math.max(minX, Math.min(window.innerWidth - CLAWD_WIDTH - 8, rect.right - CLAWD_WIDTH - 12));
-              const perchY = Math.max(topSafe, Math.min(window.innerHeight - CLAWD_HEIGHT - 4, rect.top - CLAWD_HEIGHT + 1));
-              return { minX, maxX, perchY, topSafe, anchored: true };
+            if (rect.width >= 160 && rect.height >= 36 && rect.bottom > topSafe && rect.top < window.innerHeight + 20) {
+              const minBodyX = Math.max(8, rect.left + 10);
+              const maxBodyX = Math.max(minBodyX, Math.min(window.innerWidth - CLAWD_BODY_WIDTH - 6, rect.right - CLAWD_BODY_WIDTH - 8));
+              const clampedInset = Math.min(Math.max(8, rightInset), Math.max(8, rect.right - minBodyX - CLAWD_BODY_WIDTH));
+              const fixedBodyX = Math.min(maxBodyX, Math.max(minBodyX, rect.right - CLAWD_BODY_WIDTH - clampedInset));
+              const perchY = Math.max(topSafe - CLAWD_ANCHOR_Y * CLAWD_PIXEL, Math.min(window.innerHeight - CLAWD_HEIGHT - 4, rect.top - CLAWD_HEIGHT + 1));
+              return {
+                minX: minBodyX - anchorLeftPx,
+                maxX: maxBodyX - anchorLeftPx,
+                fixedX: fixedBodyX - anchorLeftPx,
+                perchY,
+                rectRight: rect.right,
+                topSafe,
+                anchored: true,
+              };
             }
           }
-          const minX = 12;
-          const maxX = Math.max(minX, window.innerWidth - CLAWD_WIDTH - 18);
-          const perchY = Math.max(topSafe, window.innerHeight - CLAWD_HEIGHT - 12);
-          return { minX, maxX, perchY, topSafe, anchored: false };
+          const minBodyX = 12;
+          const maxBodyX = Math.max(minBodyX, window.innerWidth - CLAWD_BODY_WIDTH - 16);
+          const fixedX = maxBodyX - anchorLeftPx;
+          const perchY = Math.max(topSafe - CLAWD_ANCHOR_Y * CLAWD_PIXEL, window.innerHeight - CLAWD_HEIGHT - 12);
+          return {
+            minX: minBodyX - anchorLeftPx,
+            maxX: maxBodyX - anchorLeftPx,
+            fixedX,
+            perchY,
+            rectRight: window.innerWidth - 6,
+            topSafe,
+            anchored: false,
+          };
         }
 
-        function updateRatio(perch) {
-          const span = Math.max(1, perch.maxX - perch.minX);
-          perchRatio = Math.min(1, Math.max(0, (x - perch.minX) / span));
+        function updateInsetFromX(perch) {
+          const bodyX = x + anchorLeftPx;
+          const rawInset = perch.rectRight - CLAWD_BODY_WIDTH - bodyX;
+          // Gently snap back to the canonical 10px top-right station when dropped near it
+          rightInset = Math.abs(rawInset - CLAWD_DEFAULT_RIGHT_INSET) <= 16
+            ? CLAWD_DEFAULT_RIGHT_INSET
+            : Math.max(8, rawInset);
         }
 
         function measureHint() {
@@ -1280,8 +1861,9 @@ window.__ModuleLoader__.load({
           if (!hintSize.width || !hintSize.height) measureHint();
           if (!hintSize.width || !hintSize.height) return;
           const minTop = (detectDesktopPlatform(document) ? 48 : 4) + 4;
-          let left = x + CLAWD_WIDTH / 2 - hintSize.width / 2;
-          let top = y + 14 - hintSize.height;
+          const headTopY = y + CLAWD_ANCHOR_Y * CLAWD_PIXEL - (tallRef.current ? 18 : 6);
+          let left = x + anchorCenterPx - hintSize.width / 2;
+          let top = headTopY - hintSize.height;
           if (top < minTop) {
             top = y + CLAWD_HEIGHT + 8;
             if (top + hintSize.height > window.innerHeight - 4) {
@@ -1290,7 +1872,7 @@ window.__ModuleLoader__.load({
           }
           left = Math.min(Math.max(left, 4), Math.max(4, window.innerWidth - hintSize.width - 4));
           top = Math.min(Math.max(top, minTop), Math.max(minTop, window.innerHeight - hintSize.height - 4));
-          hint.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+          hint.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
         }
 
         function refreshHint() {
@@ -1330,14 +1912,11 @@ window.__ModuleLoader__.load({
           const rect = pet.getBoundingClientRect();
           dragOffsetX = event.clientX - rect.left;
           dragOffsetY = event.clientY - rect.top;
-          targetX = null;
-          setWalkingState(false);
-          nextMoveAt = performance.now() + 900;
           pet.classList.add('is-dragging');
           try {
             pet.setPointerCapture(event.pointerId);
           } catch {
-            // Pointer capture is best-effort; dragging still works inside the window.
+            // Best-effort pointer capture inside the window.
           }
           refreshHint();
           event.preventDefault();
@@ -1357,9 +1936,12 @@ window.__ModuleLoader__.load({
           lastDragX = event.clientX;
           lastDragTime = now;
           tilt = Math.max(-14, Math.min(14, vxDrag * 0.015));
-          const topSafe = detectDesktopPlatform(document) ? 44 : 6;
-          x = Math.min(Math.max(event.clientX - dragOffsetX, 4), Math.max(4, window.innerWidth - CLAWD_WIDTH - 4));
-          y = Math.min(Math.max(event.clientY - dragOffsetY, topSafe), Math.max(topSafe, window.innerHeight - CLAWD_HEIGHT - 4));
+          const minCanvasX = -anchorLeftPx + 4;
+          const maxCanvasX = window.innerWidth - anchorLeftPx - CLAWD_BODY_WIDTH - 4;
+          const minCanvasY = (detectDesktopPlatform(document) ? 42 : 6) - CLAWD_ANCHOR_Y * CLAWD_PIXEL;
+          const maxCanvasY = window.innerHeight - CLAWD_HEIGHT - 4;
+          x = Math.min(Math.max(event.clientX - dragOffsetX, minCanvasX), Math.max(minCanvasX, maxCanvasX));
+          y = Math.min(Math.max(event.clientY - dragOffsetY, minCanvasY), Math.max(minCanvasY, maxCanvasY));
           applyPosition();
         }
 
@@ -1369,7 +1951,7 @@ window.__ModuleLoader__.load({
           try {
             pet.releasePointerCapture(event.pointerId);
           } catch {
-            // The browser may already have released the capture.
+            // Capture may already have been released.
           }
           pet.classList.remove('is-dragging');
           const hitTarget = pet.querySelector('.claude-code-clawd__hit') || pet;
@@ -1378,25 +1960,27 @@ window.__ModuleLoader__.load({
             ? event.clientX >= rect.left && event.clientX <= rect.right
               && event.clientY >= rect.top && event.clientY <= rect.bottom
             : false;
-          targetX = null;
-          nextMoveAt = performance.now() + 1800 + Math.random() * 2000;
 
           if (!dragMoved && allowClick) {
             const now = performance.now();
             if (now - lastClickAt <= CLAWD_DBLCLICK_MS) {
               lastClickAt = 0;
-              cancelJump();
+              cancelReaction();
               cycleAction();
             } else {
               lastClickAt = now;
-              triggerJump();
+              const bodyCenterScreenX = x + anchorCenterPx;
+              const dxClick = Number.isFinite(event.clientX) ? event.clientX - bodyCenterScreenX : 0;
+              if (dxClick < -10) triggerPoke('POKE_LEFT');
+              else if (dxClick > 10) triggerPoke('POKE_RIGHT');
+              else triggerPoke('INTERACT_JUMP');
             }
           } else if (dragMoved) {
             const perch = measurePerch();
             const dropHeight = perch.perchY - y;
             const nextMode = reducedMotionRef.current ? 'perched' : classifyClawdDrop(dropHeight);
             if (nextMode === 'parachuting') {
-              vy = 22;
+              vy = 20;
               chuteTime = 0;
               setMode('parachuting');
             } else if (nextMode === 'falling') {
@@ -1407,7 +1991,8 @@ window.__ModuleLoader__.load({
               x = Math.min(Math.max(x, perch.minX), perch.maxX);
               y = perch.perchY;
               tilt = 0;
-              updateRatio(perch);
+              updateInsetFromX(perch);
+              x = measurePerch().fixedX;
               setMode('perched');
               applyPosition();
             }
@@ -1434,10 +2019,9 @@ window.__ModuleLoader__.load({
             dragging = false;
             pet.classList.remove('is-dragging');
             const perch = measurePerch();
-            x = Math.min(Math.max(x, perch.minX), perch.maxX);
+            x = perch.fixedX;
             y = perch.perchY;
             tilt = 0;
-            updateRatio(perch);
             setMode('perched');
             applyPosition();
           }
@@ -1455,18 +2039,14 @@ window.__ModuleLoader__.load({
           if (event.code !== 'Enter' && event.code !== 'Space') return;
           event.preventDefault();
           event.stopPropagation();
-          if (!event.repeat) triggerJump();
+          if (!event.repeat) triggerPoke('INTERACT_JUMP');
         }
 
         function onResize() {
           const perch = measurePerch();
           if (mode === 'perched') {
-            x = perch.minX + perchRatio * Math.max(0, perch.maxX - perch.minX);
+            x = perch.fixedX;
             y = perch.perchY;
-            targetX = null;
-          } else {
-            x = Math.min(Math.max(x, 4), Math.max(4, window.innerWidth - CLAWD_WIDTH - 4));
-            y = Math.min(Math.max(y, perch.topSafe), Math.max(perch.topSafe, window.innerHeight - CLAWD_HEIGHT - 4));
           }
           if (hint.dataset.mode === 'visible') {
             measureHint();
@@ -1486,95 +2066,64 @@ window.__ModuleLoader__.load({
             applyPosition();
           } else if (mode === 'parachuting') {
             chuteTime += dt;
-            vy = Math.min(CLAWD_PARACHUTE_SPEED, vy + 220 * dt);
-            const swayVx = Math.sin(chuteTime * 3.1) * 34;
+            vy = Math.min(CLAWD_PARACHUTE_SPEED, vy + 210 * dt);
+            const swayVx = Math.sin(chuteTime * 3.1) * 32;
             let steerVx = 0;
-            if (x < perch.minX) steerVx = Math.min(90, (perch.minX - x) * 1.8);
-            else if (x > perch.maxX) steerVx = -Math.min(90, (x - perch.maxX) * 1.8);
+            if (x < perch.minX) steerVx = Math.min(95, (perch.minX - x) * 1.9);
+            else if (x > perch.maxX) steerVx = -Math.min(95, (x - perch.maxX) * 1.9);
             x += (swayVx + steerVx) * dt;
-            x = Math.min(Math.max(x, 4), Math.max(4, window.innerWidth - CLAWD_WIDTH - 4));
             y += vy * dt;
-            tilt = Math.sin(chuteTime * 3.1) * 11;
+            tilt = Math.sin(chuteTime * 3.1) * 10;
             if (y >= perch.perchY) {
               y = perch.perchY;
               x = Math.min(Math.max(x, perch.minX), perch.maxX);
               vy = 0;
               tilt = 0;
-              updateRatio(perch);
+              updateInsetFromX(perch);
+              x = measurePerch().fixedX;
               setMode('perched');
-              nextMoveAt = now + 1800 + Math.random() * 1800;
               refreshHint();
             }
             applyPosition();
           } else if (mode === 'falling') {
-            vy += 1200 * dt;
+            vy += 1250 * dt;
             y += vy * dt;
-            if (x < perch.minX) x = Math.min(perch.minX, x + 220 * dt);
-            else if (x > perch.maxX) x = Math.max(perch.maxX, x - 220 * dt);
+            if (x < perch.minX) x = Math.min(perch.minX, x + 240 * dt);
+            else if (x > perch.maxX) x = Math.max(perch.maxX, x - 240 * dt);
             tilt = 0;
             if (y >= perch.perchY) {
               y = perch.perchY;
               x = Math.min(Math.max(x, perch.minX), perch.maxX);
               vy = 0;
-              updateRatio(perch);
+              updateInsetFromX(perch);
+              x = measurePerch().fixedX;
               setMode('perched');
-              nextMoveAt = now + 1400 + Math.random() * 1800;
               refreshHint();
             }
             applyPosition();
           } else {
-            // Perched on top of the composer card (or floor fallback).
-            const clampedX = Math.min(Math.max(x, perch.minX), perch.maxX);
-            if (Math.abs(clampedX - x) > 0.5) x = clampedX;
+            // Strictly fixed station on the composer top-right edge (no autonomous walking).
+            const targetFixedX = perch.fixedX;
+            if (Math.abs(targetFixedX - x) > 0.3) {
+              x += Math.abs(targetFixedX - x) < 2 || reducedMotionRef.current
+                ? (targetFixedX - x)
+                : (targetFixedX - x) * Math.min(1, dt * 18);
+            }
             const dyPerch = perch.perchY - y;
             if (!reducedMotionRef.current && dyPerch >= CLAWD_PARACHUTE_HEIGHT) {
-              // Composer jumped downward (e.g. Hero -> bottom docked chat): parachute down!
               vy = 20;
               chuteTime = 0;
-              targetX = null;
-              setWalkingState(false);
               setMode('parachuting');
               applyPosition();
               raf = requestAnimationFrame(frame);
               return;
             }
-            if (Math.abs(dyPerch) > 0.5) {
-              y += Math.abs(dyPerch) < 2 || reducedMotionRef.current ? dyPerch : dyPerch * Math.min(1, dt * 16);
+            if (Math.abs(dyPerch) > 0.3) {
+              y += Math.abs(dyPerch) < 2 || reducedMotionRef.current
+                ? dyPerch
+                : dyPerch * Math.min(1, dt * 18);
             }
             tilt = 0;
-
-            const motion = clawdMotionFor(stateRef.current);
-            if (!motion.allowed || reducedMotionRef.current || hovered || focused) {
-              targetX = null;
-              setWalkingState(false);
-              if (!motion.allowed) nextMoveAt = now + 1000;
-            } else {
-              const span = perch.maxX - perch.minX;
-              if (targetX === null && now >= nextMoveAt && span > 40) {
-                const candidate = perch.minX + Math.random() * span;
-                if (Math.abs(candidate - x) >= 24) {
-                  targetX = candidate;
-                  speed = motion.min + Math.random() * (motion.max - motion.min);
-                  setFacingState(targetX >= x ? 1 : -1);
-                  setWalkingState(true);
-                } else {
-                  nextMoveAt = now + 1400;
-                }
-              }
-              if (targetX !== null) {
-                const dx = targetX - x;
-                const step = speed * dt;
-                if (Math.abs(dx) <= step + 0.5) {
-                  x = targetX;
-                  targetX = null;
-                  setWalkingState(false);
-                  nextMoveAt = now + 2200 + Math.random() * 3000;
-                } else {
-                  x += Math.sign(dx) * step;
-                }
-              }
-            }
-            updateRatio(perch);
             applyPosition();
           }
 
@@ -1601,7 +2150,7 @@ window.__ModuleLoader__.load({
         }
 
         const initialPerch = measurePerch();
-        x = initialPerch.minX + perchRatio * Math.max(0, initialPerch.maxX - initialPerch.minX);
+        x = initialPerch.fixedX;
         y = initialPerch.perchY;
         pet.dataset.ready = 'true';
         applyPosition();
@@ -1623,7 +2172,7 @@ window.__ModuleLoader__.load({
           pet.removeEventListener('keydown', onKeyDown);
           if (hintObserver) hintObserver.disconnect();
         };
-      }, [triggerJump, cancelJump, cycleAction]);
+      }, [triggerPoke, cancelReaction, cycleAction]);
 
       const pixels = [];
       for (let py = 0; py < matrix.length; py += 1) {
@@ -1688,21 +2237,7 @@ window.__ModuleLoader__.load({
             style: svgStyle,
             'aria-hidden': 'true',
             focusable: 'false',
-          }, shouldMirror
-            ? h('g', { transform: `translate(${CLAWD_WIDTH} 0) scale(-1 1)` }, pixels)
-            : pixels),
-          effectiveState === 'THINKING'
-            ? h('span', {
-                className: 'claude-code-clawd__spinner',
-                'aria-hidden': 'true',
-              }, CLAWD_THINKING_FRAMES[spinnerIndex])
-            : null,
-          effectiveState === 'ASLEEP'
-            ? h('span', {
-                className: 'claude-code-clawd__sleep',
-                'aria-hidden': 'true',
-              }, sleepChar)
-            : null,
+          }, pixels),
         ),
         h('div', {
           className: 'claude-code-clawd__hint',

@@ -1319,10 +1319,11 @@ body:not([data-ds-dark-theme]) .wnFoaW_selected {
   background: rgba(0, 0, 0, 0.08) !important;
 }
 
-/* Clawd is a programmatic 24x16 pixel companion (authentic 13x8 body with
-   props, actions, drag physics, and high-altitude parachute) perched on top
-   of the chat composer card. Only its tight hit box captures pointer events
-   so transparent canvas space never blocks buttons above the composer. */
+/* Clawd is a programmatic 48x36 fine-pixel companion (2px/cell = 96x72 SVG,
+   with Clawd's authentic 24x16 = 48x32 standing body locked to cols 14..37,
+   rows 20..35) stationed at a fixed spot on the composer's top-right edge.
+   Only its tight hit box captures pointer events so transparent canvas space
+   never blocks buttons above the composer. */
 .claude-code-clawd-layer {
   position: fixed;
   inset: 0;
@@ -1336,8 +1337,8 @@ body:not([data-ds-dark-theme]) .wnFoaW_selected {
   top: 0;
   left: 0;
   display: block;
-  width: 72px;
-  height: 48px;
+  width: 96px;
+  height: 72px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1345,7 +1346,8 @@ body:not([data-ds-dark-theme]) .wnFoaW_selected {
   background: transparent;
   color: #d97757;
   --clawd-shadow: #be684d;
-  --clawd-highlight: #eb9678;
+  --clawd-laptop: #6e6d68;
+  --clawd-ink: #4a4843;
   --clawd-canopy: #e2dac9;
   --clawd-cord: #7b756c;
   font: inherit;
@@ -1363,6 +1365,8 @@ body:not([data-ds-dark-theme]) .wnFoaW_selected {
 }
 
 body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-clawd {
+  --clawd-laptop: #8b8b8b;
+  --clawd-ink: #a8a59c;
   --clawd-canopy: #f4f0e6;
   --clawd-cord: #9e978d;
 }
@@ -1373,34 +1377,42 @@ body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-clawd {
 
 .claude-code-clawd__hit {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 26px;
+  width: 52px;
   bottom: 0;
-  height: 30px;
+  height: 34px;
   pointer-events: auto;
   cursor: grab;
+  border-radius: 6px;
 }
 
+.claude-code-clawd[data-state="LAPTOP_IN"] .claude-code-clawd__hit,
 .claude-code-clawd[data-state="LAPTOP"] .claude-code-clawd__hit,
+.claude-code-clawd[data-state="LAPTOP_OUT"] .claude-code-clawd__hit,
 .claude-code-clawd[data-state="WORKING"] .claude-code-clawd__hit,
 .claude-code-clawd[data-state="DESKTOP"] .claude-code-clawd__hit {
-  left: 4px;
-  right: 4px;
-  height: 30px;
+  left: 6px;
+  width: 72px;
+  height: 38px;
 }
 
 .claude-code-clawd[data-state="INTERACT_JUMP"] .claude-code-clawd__hit,
 .claude-code-clawd[data-state="WAVE"] .claude-code-clawd__hit,
-.claude-code-clawd[data-state="DANCE"] .claude-code-clawd__hit {
-  left: 10px;
-  right: 10px;
-  height: 38px;
+.claude-code-clawd[data-state="WAITING"] .claude-code-clawd__hit,
+.claude-code-clawd[data-state="HAPPY"] .claude-code-clawd__hit,
+.claude-code-clawd[data-state="MUSIC"] .claude-code-clawd__hit,
+.claude-code-clawd[data-state="THINKING"] .claude-code-clawd__hit,
+.claude-code-clawd[data-state="THINKING_POSE"] .claude-code-clawd__hit {
+  left: 22px;
+  width: 60px;
+  height: 46px;
 }
 
 .claude-code-clawd.is-dragging .claude-code-clawd__hit,
 .claude-code-clawd[data-physics="parachuting"] .claude-code-clawd__hit,
 .claude-code-clawd[data-physics="falling"] .claude-code-clawd__hit {
   inset: 0;
+  width: auto;
   height: auto;
 }
 
@@ -1422,24 +1434,26 @@ body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-clawd {
 .claude-code-clawd[data-state="ERROR"],
 .claude-code-clawd[data-state="ERROR"]:hover,
 .claude-code-clawd[data-state="ERROR"]:focus-visible {
-  color: #e05252;
-  --clawd-shadow: #b53a3a;
+  color: #d97757;
 }
 
 .claude-code-clawd:focus-visible {
+  outline: none;
+}
+
+.claude-code-clawd:focus-visible .claude-code-clawd__hit {
   outline: 2px solid var(--dsw-alias-brand-primary, #d97757);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 .claude-code-clawd__chute {
   position: absolute;
   left: 0;
   bottom: 100%;
-  margin-bottom: -15px;
+  margin-bottom: -38px;
   display: block;
-  width: 72px;
-  height: 33px;
+  width: 96px;
+  height: 44px;
   overflow: visible;
   shape-rendering: crispEdges;
   pointer-events: none;
@@ -1447,33 +1461,11 @@ body[data-dsh-claude-skin][data-ds-dark-theme] .claude-code-clawd {
 
 .claude-code-clawd__svg {
   display: block;
-  width: 72px;
-  height: 48px;
+  width: 96px;
+  height: 72px;
   overflow: visible;
   shape-rendering: crispEdges;
   pointer-events: none;
-}
-
-.claude-code-clawd__spinner {
-  position: absolute;
-  top: 22px;
-  left: calc(100% - 14px);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-  pointer-events: none;
-  color: currentColor;
-}
-
-.claude-code-clawd__sleep {
-  position: absolute;
-  top: 15px;
-  right: 13px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  pointer-events: none;
-  color: currentColor;
 }
 
 .claude-code-clawd__hint {
